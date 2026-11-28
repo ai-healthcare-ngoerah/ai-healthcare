@@ -222,10 +222,7 @@
   "cta": {
     "title": "Modernize Your Clinical Operations Without Financial Risk",
     "subtitle": "Deploy local AI Medical Scribe and automated WhatsApp reservations today. Receive dedicated on-site implementation support and a full 1-month commitment-free trial for your healthcare facility.",
-    "button": "Schedule Consultation & Claim Free Trial",
-    "trust1": "Full 1-month free trial for early health facilities",
-    "trust2": "Secure local on-premise AI deployment",
-    "trust3": "Full compliance with MoH Reg No. 24/2022 & SatuSehat"
+    "button": "Schedule Consultation & Claim Free Trial"
   },
   "modal": {
     "title": "Schedule a Consultation & Free Clinic Trial",

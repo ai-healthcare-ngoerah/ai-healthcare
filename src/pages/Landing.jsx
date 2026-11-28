@@ -790,13 +790,6 @@ const Landing = () => {
                   {t('landing.cta.button')}
                 </button>
               </div>
-              <div className="cta-trust-row">
-                <span>✓ {t('landing.cta.trust1', 'Uji coba 1 bulan gratis untuk 3 faskes pertama')}</span>
-                <span className="cta-trust-bullet">•</span>
-                <span>✓ {t('landing.cta.trust2', 'Deploy AI lokal aman di server RS/klinik')}</span>
-                <span className="cta-trust-bullet">•</span>
-                <span>✓ {t('landing.cta.trust3', 'Kepatuhan penuh regulasi PMK 24/2022 & SatuSehat')}</span>
-              </div>
             </div>
             <div className="cta-shapes">
               <div className="css-shape shape-circle-small"></div>

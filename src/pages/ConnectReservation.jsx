@@ -25,6 +25,7 @@ import ReservationLogsSection from '../components/connect-reservation/Reservatio
 import WhatsappAiSummarySection from '../components/connect-reservation/WhatsappAiSummarySection';
 import TestDispatchModal from '../components/connect-reservation/TestDispatchModal';
 import StandeeModal from '../components/connect-reservation/StandeeModal';
+import { API_BASE_URL } from '../utils/apiConfig';
 import './ConnectReservation.css';
 
 const ConnectReservation = () => {
@@ -244,7 +245,7 @@ const ConnectReservation = () => {
 
   // Clean WhatsApp Number & Endpoints
   const cleanPhone = whatsappNumber.replace(/[^0-9]/g, '');
-  const apiHost = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8001`;
+  const apiHost = API_BASE_URL;
   const wahaQrEndpoint = `${apiHost}/api/connectors/whatsapp/qr`;
   const waDirectUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Halo, saya ingin reservasi antrean')}`;
   const waDirectQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(waDirectUrl)}`;

@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8005') + '/api';
+import { buildApiUrl } from '../utils/apiConfig';
+
+const API_BASE = buildApiUrl('/api');
 
 const TOKEN_KEY = 'auth_token';
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../../utils/apiConfig';
 import {
   QrCode,
   Download,
@@ -54,7 +55,7 @@ const DynamicQRCodeCard = ({
     shortCode ||
     (portalToken ? `QR-${portalToken.replace(/-/g, '').slice(0, 4).toUpperCase()}` : 'QR-PASS');
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001';
+  const apiBase = API_BASE_URL;
   const effectiveQrUrl =
     !imgError && qrCodeUrl
       ? qrCodeUrl

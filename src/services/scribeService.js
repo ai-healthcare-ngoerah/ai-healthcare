@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/scribe';
+import { API_BASE_URL, buildApiUrl } from '../utils/apiConfig';
+
+const API_BASE = buildApiUrl('/api/scribe');
 
 const TOKEN_KEY = 'auth_token';
 const getToken = () => localStorage.getItem(TOKEN_KEY);
@@ -259,7 +261,7 @@ export const finalizeConsultation = async (payload) => {
  * Retrieves today's scheduled patient queue for the doctor to select in Medical Scribe.
  */
 export const getTodayQueue = async (targetDate = null) => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001';
+  const baseUrl = API_BASE_URL;
   const d = new Date();
   const defaultDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const dateParam = targetDate || defaultDate;

@@ -13,6 +13,7 @@ import {
 } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { API_BASE_URL } from '../utils/apiConfig';
 import OmnichannelSettingsModal from '../components/chatbot/OmnichannelSettingsModal';
 
 const WhatsappReminder = () => {
@@ -70,7 +71,7 @@ const WhatsappReminder = () => {
     fetchLogs(ch);
   };
 
-  const apiHost = import.meta.env.VITE_API_BASE_URL || `http://${window.location.hostname}:8001`;
+  const apiHost = API_BASE_URL;
   const wahaQrUrl = `${apiHost}/api/connectors/whatsapp/qr?t=${qrTimestamp}`;
   const tgBotUsername = statusData?.telegram?.account_or_identifier?.replace(/^@/, '') || 'TernakHealthBot';
   const tgBotUrl = `https://t.me/${tgBotUsername}`;

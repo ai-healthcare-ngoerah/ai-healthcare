@@ -8,6 +8,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '../utils/apiConfig';
 
 const SuperAdminPanel = () => {
   const { t, i18n } = useTranslation();
@@ -45,7 +46,7 @@ const SuperAdminPanel = () => {
 
   const fetchActivityLogs = async () => {
     setLoadingLogs(true);
-    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001';
+    const apiBase = API_BASE_URL;
     try {
       const res = await fetch(`${apiBase}/api/admin/activities`);
       if (res.ok) {
@@ -61,7 +62,7 @@ const SuperAdminPanel = () => {
 
   const fetchSuperAdminData = async () => {
     setLoading(true);
-    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001';
+    const apiBase = API_BASE_URL;
     try {
       const [statsRes, usersRes, connRes, logsRes] = await Promise.all([
         fetch(`${apiBase}/api/admin/stats`),
@@ -121,7 +122,7 @@ const SuperAdminPanel = () => {
   const handleCreateClient = async (e) => {
     e.preventDefault();
     setIsCreatingClient(true);
-    const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001';
+    const apiBase = API_BASE_URL;
     try {
       const res = await fetch(`${apiBase}/api/admin/users`, {
         method: 'POST',
