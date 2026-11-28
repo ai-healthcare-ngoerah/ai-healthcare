@@ -4,6 +4,7 @@ import { Mail, AlertCircle, Globe, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import PasswordInput from '../components/common/PasswordInput';
+import { getAuthErrorMessage } from '../utils/apiConfig';
 
 const Login = () => {
   const { t, i18n } = useTranslation();
@@ -23,7 +24,7 @@ const Login = () => {
       await login(email, password);
       navigate('/options');
     } catch (err) {
-      setError(err.message || t('auth.login.errorDefault'));
+      setError(getAuthErrorMessage(err, t, 'login'));
     } finally {
       setIsLoading(false);
     }
@@ -36,7 +37,7 @@ const Login = () => {
       await login('demousadaai@rs.com', 'Demo123!');
       navigate('/options');
     } catch (err) {
-      setError(err.message || t('auth.login.errorDefault'));
+      setError(getAuthErrorMessage(err, t, 'login'));
     } finally {
       setIsLoading(false);
     }

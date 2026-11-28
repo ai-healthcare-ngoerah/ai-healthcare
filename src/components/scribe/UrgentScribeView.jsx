@@ -7,7 +7,7 @@ import {
 import { useNotification } from '../../context/NotificationContext';
 import { useTranslation } from 'react-i18next';
 import RealtimeAudioModal from './RealtimeAudioModal';
-import { buildApiUrl } from '../../utils/apiConfig';
+import { buildApiUrl, safeFetch } from '../../utils/apiConfig';
 
 const PRESET_SCENARIOS = [
   {
@@ -142,7 +142,7 @@ const UrgentScribeView = () => {
         const formData = new FormData();
         formData.append('audio', audioBlob, 'urgent_audio.webm');
         const apiUrl = buildApiUrl('/api/scribe/transcribe-live');
-        const res = await fetch(apiUrl, {
+        const res = await safeFetch(apiUrl, {
           method: 'POST',
           body: formData
         });
@@ -192,7 +192,7 @@ const UrgentScribeView = () => {
     setIsAnalyzing(true);
     try {
       const apiUrl = buildApiUrl('/api/scribe/urgent/stream');
-      const response = await fetch(apiUrl, {
+      const response = await safeFetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -277,7 +277,7 @@ const UrgentScribeView = () => {
     setIsFinalizing(true);
     try {
       const apiUrl = buildApiUrl('/api/scribe/urgent/finalize');
-      const response = await fetch(apiUrl, {
+      const response = await safeFetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

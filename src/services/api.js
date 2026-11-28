@@ -1,4 +1,6 @@
-import { buildApiUrl } from '../utils/apiConfig';
+import { buildApiUrl, safeFetch, getAuthErrorMessage, getFriendlyErrorMessage } from '../utils/apiConfig';
+
+export { getAuthErrorMessage, getFriendlyErrorMessage };
 
 const API_BASE = buildApiUrl('/api');
 
@@ -17,7 +19,7 @@ const apiFetch = async (path, { method = 'GET', body, isForm = false, auth = tru
   }
   if (body && !isForm) headers['Content-Type'] = 'application/json';
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await safeFetch(`${API_BASE}${path}`, {
     method,
     headers,
     body: isForm ? body : body ? JSON.stringify(body) : undefined,

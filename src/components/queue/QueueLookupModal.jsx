@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { lookupQueueByRM } from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
+import { safeFetch } from '../../utils/apiConfig';
 
 const QueueLookupModal = ({
   isOpen,
@@ -114,7 +115,7 @@ const QueueLookupModal = ({
     setIsDownloading(true);
     try {
       const qrUrl = lookupResult.qr_code_url;
-      const resp = await fetch(qrUrl);
+      const resp = await safeFetch(qrUrl);
       const blob = await resp.blob();
       const objectUrl = URL.createObjectURL(blob);
 

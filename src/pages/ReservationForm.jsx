@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { buildApiUrl } from '../utils/apiConfig';
+import { buildApiUrl, safeFetch } from '../utils/apiConfig';
 import {
   Calendar,
   User,
@@ -107,7 +107,7 @@ const ReservationForm = () => {
 
       const apiUrl = buildApiUrl('/api/booking');
 
-      const response = await fetch(apiUrl, {
+      const response = await safeFetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)

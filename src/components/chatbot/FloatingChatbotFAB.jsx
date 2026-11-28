@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, X, Bot, Send, Calendar, Clock, User, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { buildApiUrl } from '../../utils/apiConfig';
+import { buildApiUrl, safeFetch } from '../../utils/apiConfig';
 
 const FloatingChatbotFAB = () => {
   const { t } = useTranslation();
@@ -38,7 +38,7 @@ const FloatingChatbotFAB = () => {
 
     try {
       const apiUrl = buildApiUrl('/api/agent/chat');
-      const response = await fetch(apiUrl, {
+      const response = await safeFetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userText })

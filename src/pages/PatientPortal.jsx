@@ -4,7 +4,7 @@ import { Calendar, Clock, User, Phone, CheckCircle, ArrowLeft, AlertCircle, QrCo
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../context/NotificationContext';
 import DynamicQRCodeCard from '../components/portal/DynamicQRCodeCard';
-import { buildApiUrl } from '../utils/apiConfig';
+import { buildApiUrl, safeFetch } from '../utils/apiConfig';
 
 const PatientPortal = () => {
   const { t, i18n } = useTranslation();
@@ -24,7 +24,7 @@ const PatientPortal = () => {
     setError('');
     try {
       const apiUrl = buildApiUrl(`/api/booking/portal/${portalToken}`);
-      const response = await fetch(apiUrl);
+      const response = await safeFetch(apiUrl);
       if (response.ok) {
         const data = await response.json();
         setAppointment(data);
@@ -42,7 +42,7 @@ const PatientPortal = () => {
     setIsCheckingIn(true);
     try {
       const apiUrl = buildApiUrl('/api/booking/checkin');
-      const response = await fetch(apiUrl, {
+      const response = await safeFetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ portal_token: portalToken })

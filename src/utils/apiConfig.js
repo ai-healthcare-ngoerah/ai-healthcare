@@ -23,3 +23,54 @@ export const buildApiUrl = (path = '', baseUrl = API_BASE_URL) => {
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${cleanBase}${cleanPath}`;
 };
+
+const NETWORK_ERROR_PATTERN =
+  /failed to fetch|networkerror|load failed|network request failed|err_network|internet disconnected|the internet connection appears to be offline/i;
+
+export const isNetworkFetchError = (err) => {
+  if (!err) return false;
+  if (err.isNetworkError === true) return true;
+  const msg = String(err.message || err || '');
+  return NETWORK_ERROR_PATTERN.test(msg);
+};
+
+export const getLocalizedNetworkMessage = (lang) => {
+  const activeLang =
+    lang ||
+    (typeof window !== 'undefined' && typeof localStorage !== 'undefined'
+      ? localStorage.getItem('i18nextLng')
+      : null) ||
+    'en';
+  if (String(activeLang).toLowerCase().startsWith('id')) {
+    return 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda atau coba beberapa saat lagi.';
+  }
+  return 'Unable to connect to the server. Please check your internet connection or try again later.';
+};
+
+export const safeFetch = async (input, init) => {
+  try {
+    return await fetch(input, init);
+  } catch (err) {
+    if (isNetworkFetchError(err) || err instanceof TypeError) {
+      const friendlyError = new Error(getLocalizedNetworkMessage());
+      friendlyError.isNetworkError = true;
+      friendlyError.cause = err;
+      throw friendlyError;
+    }
+    throw err;
+  }
+};
+
+export const getFriendlyErrorMessage = (err, fallbackMessage = '') => {
+  if (isNetworkFetchError(err)) {
+    return getLocalizedNetworkMessage();
+  }
+  return err?.message || fallbackMessage || getLocalizedNetworkMessage();
+};
+
+export const getAuthErrorMessage = (err, t, flow = 'login') => {
+  if (isNetworkFetchError(err)) {
+    return t(`auth.${flow}.errorNetwork`);
+  }
+  return err?.message || t(`auth.${flow}.errorDefault`);
+};
