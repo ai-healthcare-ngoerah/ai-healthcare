@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { buildApiUrl } from '../utils/apiConfig';
 import {
   Calendar,
   User,
@@ -104,7 +105,7 @@ const ReservationForm = () => {
         notes: `Reservasi Mandiri Pasien via Web (${selectedPelayanan})`
       };
 
-      const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/booking';
+      const apiUrl = buildApiUrl('/api/booking');
 
       const response = await fetch(apiUrl, {
         method: 'POST',

@@ -7,6 +7,7 @@ import {
 import { useNotification } from '../../context/NotificationContext';
 import { useTranslation } from 'react-i18next';
 import RealtimeAudioModal from './RealtimeAudioModal';
+import { buildApiUrl } from '../../utils/apiConfig';
 
 const PRESET_SCENARIOS = [
   {
@@ -140,7 +141,7 @@ const UrgentScribeView = () => {
       try {
         const formData = new FormData();
         formData.append('audio', audioBlob, 'urgent_audio.webm');
-        const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/scribe/transcribe-live';
+        const apiUrl = buildApiUrl('/api/scribe/transcribe-live');
         const res = await fetch(apiUrl, {
           method: 'POST',
           body: formData
@@ -190,7 +191,7 @@ const UrgentScribeView = () => {
 
     setIsAnalyzing(true);
     try {
-      const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/scribe/urgent/stream';
+      const apiUrl = buildApiUrl('/api/scribe/urgent/stream');
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -275,7 +276,7 @@ const UrgentScribeView = () => {
 
     setIsFinalizing(true);
     try {
-      const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/scribe/urgent/finalize';
+      const apiUrl = buildApiUrl('/api/scribe/urgent/finalize');
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

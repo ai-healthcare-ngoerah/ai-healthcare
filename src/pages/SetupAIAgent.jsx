@@ -6,6 +6,7 @@ import {
 import { getScribeNotes } from '../services/scribeService';
 import { useNotification } from '../context/NotificationContext';
 import { getToken } from '../services/api';
+import { buildApiUrl } from '../utils/apiConfig';
 
 const SetupAIAgent = () => {
   const { t } = useTranslation();
@@ -78,7 +79,7 @@ const SetupAIAgent = () => {
         user_message: user_msg
       };
 
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001'}/api/ai-agent/diagnosis/analyze`, {
+      const response = await fetch(buildApiUrl('/api/ai-agent/diagnosis/analyze'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -144,7 +145,7 @@ const SetupAIAgent = () => {
       };
 
       // Ensure the export endpoint matches ai-agent in backend
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001'}/api/ai-agent/diagnosis/export`, {
+      const response = await fetch(buildApiUrl('/api/ai-agent/diagnosis/export'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

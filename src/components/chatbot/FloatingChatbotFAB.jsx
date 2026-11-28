@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare, X, Bot, Send, Calendar, Clock, User, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { buildApiUrl } from '../../utils/apiConfig';
 
 const FloatingChatbotFAB = () => {
   const { t } = useTranslation();
@@ -36,7 +37,7 @@ const FloatingChatbotFAB = () => {
     setIsLoading(true);
 
     try {
-      const apiUrl = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8001') + '/api/agent/chat';
+      const apiUrl = buildApiUrl('/api/agent/chat');
       const response = await fetch(apiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
