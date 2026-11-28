@@ -4,6 +4,7 @@ import { Mail, User, AlertCircle, Globe } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import PasswordInput from '../components/common/PasswordInput';
+import { getAuthErrorMessage } from '../utils/apiConfig';
 
 const Register = () => {
   const { t, i18n } = useTranslation();
@@ -24,7 +25,7 @@ const Register = () => {
       await register(name, email, password);
       navigate('/options');
     } catch (err) {
-      setError(err.message || t('auth.register.errorDefault'));
+      setError(getAuthErrorMessage(err, t, 'register'));
     } finally {
       setIsLoading(false);
     }

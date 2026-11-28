@@ -1,4 +1,4 @@
-import { API_BASE_URL, buildApiUrl } from '../utils/apiConfig';
+import { API_BASE_URL, buildApiUrl, safeFetch } from '../utils/apiConfig';
 
 const API_BASE = buildApiUrl('/api/scribe');
 
@@ -20,7 +20,7 @@ const postAudioForm = async (endpoint, fileBlob, filename, { language = null, cu
     formData.append('custom_schema', typeof customSchema === 'string' ? customSchema : JSON.stringify(customSchema));
   }
 
-  const response = await fetch(`${API_BASE}/${endpoint}`, {
+  const response = await safeFetch(`${API_BASE}/${endpoint}`, {
     method: 'POST',
     headers: {
       ...getAuthHeaders(),
@@ -70,7 +70,7 @@ export const generateSoapFromText = async (text, customSchema = null, language =
   if (customSchema) body.custom_schema = customSchema;
   if (language && language !== 'auto') body.language = language;
 
-  const response = await fetch(`${API_BASE}/soap`, {
+  const response = await safeFetch(`${API_BASE}/soap`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -97,7 +97,7 @@ export const generateSoapFromText = async (text, customSchema = null, language =
  * Saves a new SOAP note to MySQL database.
  */
 export const saveScribeNote = async (noteData) => {
-  const response = await fetch(`${API_BASE}/notes`, {
+  const response = await safeFetch(`${API_BASE}/notes`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -124,7 +124,7 @@ export const saveScribeNote = async (noteData) => {
  * Retrieves all saved SOAP notes from MySQL database.
  */
 export const getScribeNotes = async () => {
-  const response = await fetch(`${API_BASE}/notes`, {
+  const response = await safeFetch(`${API_BASE}/notes`, {
     method: 'GET',
     headers: {
       ...getAuthHeaders(),
@@ -142,7 +142,7 @@ export const getScribeNotes = async () => {
  * Updates an existing SOAP note in MySQL database.
  */
 export const updateScribeNote = async (id, noteData) => {
-  const response = await fetch(`${API_BASE}/notes/${id}`, {
+  const response = await safeFetch(`${API_BASE}/notes/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -162,7 +162,7 @@ export const updateScribeNote = async (id, noteData) => {
  * Deletes a single SOAP note by ID from MySQL database.
  */
 export const deleteScribeNote = async (id) => {
-  const response = await fetch(`${API_BASE}/notes/${id}`, {
+  const response = await safeFetch(`${API_BASE}/notes/${id}`, {
     method: 'DELETE',
     headers: {
       ...getAuthHeaders(),
@@ -180,7 +180,7 @@ export const deleteScribeNote = async (id) => {
  * Batch deletes multiple SOAP notes by array of IDs.
  */
 export const deleteBatchScribeNotes = async (ids) => {
-  const response = await fetch(`${API_BASE}/notes/batch`, {
+  const response = await safeFetch(`${API_BASE}/notes/batch`, {
     method: 'DELETE',
     headers: {
       'Content-Type': 'application/json',
@@ -200,7 +200,7 @@ export const deleteBatchScribeNotes = async (ids) => {
  * Deletes ALL SOAP notes in MySQL database.
  */
 export const deleteAllScribeNotes = async () => {
-  const response = await fetch(`${API_BASE}/notes`, {
+  const response = await safeFetch(`${API_BASE}/notes`, {
     method: 'DELETE',
     headers: {
       ...getAuthHeaders(),
@@ -218,7 +218,7 @@ export const deleteAllScribeNotes = async () => {
  * Analyzes SOAP note to extract ICD 10/9 and evaluate RAG follow-up control necessity.
  */
 export const analyzeIcdScribe = async (soapData, patientId = null) => {
-  const response = await fetch(`${API_BASE}/analyze-icd`, {
+  const response = await safeFetch(`${API_BASE}/analyze-icd`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -240,7 +240,7 @@ export const analyzeClinicalScribe = analyzeIcdScribe;
  * Finalizes medical consultation: saves SOAP, updates Patient, schedules follow-up in DB & Sheets.
  */
 export const finalizeConsultation = async (payload) => {
-  const response = await fetch(`${API_BASE}/finalize`, {
+  const response = await safeFetch(`${API_BASE}/finalize`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -266,7 +266,7 @@ export const getTodayQueue = async (targetDate = null) => {
   const defaultDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const dateParam = targetDate || defaultDate;
   const url = `${baseUrl}/api/booking/queue/today?target_date=${encodeURIComponent(dateParam)}`;
-  const response = await fetch(url, {
+  const response = await safeFetch(url, {
     method: 'GET',
     headers: {
       ...getAuthHeaders(),
@@ -284,7 +284,7 @@ export const getTodayQueue = async (targetDate = null) => {
  * RAG Clinical Knowledge Base & Guidelines API
  */
 export const getScribeKnowledge = async () => {
-  const response = await fetch(`${API_BASE}/knowledge`, {
+  const response = await safeFetch(`${API_BASE}/knowledge`, {
     headers: { ...getAuthHeaders() },
   });
   if (!response.ok) throw new Error('Gagal memuat basis pengetahuan klinis.');
@@ -293,7 +293,7 @@ export const getScribeKnowledge = async () => {
 };
 
 export const getScribeKnowledgeDetail = async (id) => {
-  const response = await fetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
+  const response = await safeFetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
     headers: { ...getAuthHeaders() },
   });
   if (!response.ok) throw new Error('Gagal memuat detail dokumen pengetahuan.');
@@ -317,7 +317,7 @@ export const createScribeKnowledge = async (formDataOrObj) => {
     body = fd;
   }
 
-  const response = await fetch(`${API_BASE}/knowledge`, {
+  const response = await safeFetch(`${API_BASE}/knowledge`, {
     method: 'POST',
     headers,
     body,
@@ -330,7 +330,7 @@ export const createScribeKnowledge = async (formDataOrObj) => {
 };
 
 export const updateScribeKnowledge = async (id, payload) => {
-  const response = await fetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
+  const response = await safeFetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -346,7 +346,7 @@ export const updateScribeKnowledge = async (id, payload) => {
 };
 
 export const deleteScribeKnowledge = async (id) => {
-  const response = await fetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
+  const response = await safeFetch(`${API_BASE}/knowledge/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     headers: { ...getAuthHeaders() },
   });
@@ -359,7 +359,7 @@ export const deleteScribeKnowledge = async (id) => {
 
 export const searchIcdCodes = async (query, type = 'icd10', limit = 15) => {
   if (!query || !query.trim()) return [];
-  const response = await fetch(`${API_BASE}/icd?q=${encodeURIComponent(query)}&type=${encodeURIComponent(type)}&limit=${limit}`, {
+  const response = await safeFetch(`${API_BASE}/icd?q=${encodeURIComponent(query)}&type=${encodeURIComponent(type)}&limit=${limit}`, {
     headers: { ...getAuthHeaders() },
   });
   if (!response.ok) return [];

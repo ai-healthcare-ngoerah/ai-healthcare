@@ -8,7 +8,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../context/NotificationContext';
 import { useAuth } from '../context/AuthContext';
-import { API_BASE_URL } from '../utils/apiConfig';
+import { API_BASE_URL, safeFetch } from '../utils/apiConfig';
 
 
 const SuperAdmin = () => {
@@ -59,7 +59,7 @@ const SuperAdmin = () => {
     setLoadingLogs(true);
     const apiBase = API_BASE_URL;
     try {
-      const res = await fetch(`${apiBase}/api/admin/activities`);
+      const res = await safeFetch(`${apiBase}/api/admin/activities`);
       if (res.ok) {
         const data = await res.json();
         setActivityLogs(data);
@@ -76,10 +76,10 @@ const SuperAdmin = () => {
     const apiBase = API_BASE_URL;
     try {
       const [statsRes, usersRes, connRes, logsRes] = await Promise.all([
-        fetch(`${apiBase}/api/admin/stats`),
-        fetch(`${apiBase}/api/admin/users`),
-        fetch(`${apiBase}/api/admin/connectors/status`),
-        fetch(`${apiBase}/api/admin/activities`)
+        safeFetch(`${apiBase}/api/admin/stats`),
+        safeFetch(`${apiBase}/api/admin/users`),
+        safeFetch(`${apiBase}/api/admin/connectors/status`),
+        safeFetch(`${apiBase}/api/admin/activities`)
       ]);
 
       if (statsRes.ok) {
@@ -135,7 +135,7 @@ const SuperAdmin = () => {
     setIsCreatingUser(true);
     const apiBase = API_BASE_URL;
     try {
-      const res = await fetch(`${apiBase}/api/admin/users`, {
+      const res = await safeFetch(`${apiBase}/api/admin/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newUser)
@@ -170,7 +170,7 @@ const SuperAdmin = () => {
     setIsCreatingClient(true);
     const apiBase = API_BASE_URL;
     try {
-      const res = await fetch(`${apiBase}/api/admin/users`, {
+      const res = await safeFetch(`${apiBase}/api/admin/users`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(newClient)

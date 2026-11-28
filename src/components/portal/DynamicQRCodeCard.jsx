@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { API_BASE_URL } from '../../utils/apiConfig';
+import { API_BASE_URL, safeFetch } from '../../utils/apiConfig';
 import {
   QrCode,
   Download,
@@ -95,7 +95,7 @@ const DynamicQRCodeCard = ({
 
     try {
       // 1. Fetch stream image as binary Blob & create local object URL (bypasses browser cross-origin download restrictions)
-      const response = await fetch(downloadUrl);
+      const response = await safeFetch(downloadUrl);
       if (!response.ok) throw new Error('Gagal mengambil stream gambar dari server.');
       const blob = await response.blob();
       const blobUrl = window.URL.createObjectURL(blob);

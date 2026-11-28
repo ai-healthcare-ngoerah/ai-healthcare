@@ -16,7 +16,8 @@
     "or": "or",
     "noAccount": "Don't have an account?",
     "registerLink": "Register New Account",
-    "errorDefault": "Failed to sign in. Please verify your credentials."
+    "errorDefault": "Failed to sign in. Please verify your credentials.",
+    "errorNetwork": "Unable to connect to the server to sign in. Please check your internet connection or try again later."
   },
   "register": {
     "title": "Account Registration",
@@ -35,6 +36,7 @@
     "submitting": "Creating account...",
     "hasAccount": "Already have an account?",
     "loginLink": "Sign in here",
-    "errorDefault": "Failed to register account."
+    "errorDefault": "Failed to register account.",
+    "errorNetwork": "Unable to connect to the server to register. Please check your internet connection or try again later."
   }
 }

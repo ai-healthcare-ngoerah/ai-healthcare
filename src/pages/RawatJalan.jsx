@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { lookupQueueByRM } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
+import { safeFetch } from '../utils/apiConfig';
 
 const RawatJalan = () => {
   const navigate = useNavigate();
@@ -65,7 +66,7 @@ const RawatJalan = () => {
     if (!personalQueue?.qr_code_url) return;
     setIsDownloading(true);
     try {
-      const resp = await fetch(personalQueue.qr_code_url);
+      const resp = await safeFetch(personalQueue.qr_code_url);
       const blob = await resp.blob();
       const objectUrl = URL.createObjectURL(blob);
 

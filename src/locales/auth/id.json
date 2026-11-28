@@ -16,7 +16,8 @@
     "or": "atau",
     "noAccount": "Belum memiliki akun?",
     "registerLink": "Daftar Akun Baru",
-    "errorDefault": "Gagal masuk. Periksa kembali email dan kata sandi Anda."
+    "errorDefault": "Gagal masuk. Periksa kembali email dan kata sandi Anda.",
+    "errorNetwork": "Tidak dapat terhubung ke server untuk masuk. Periksa koneksi internet Anda atau coba beberapa saat lagi."
   },
   "register": {
     "title": "Pendaftaran Akun Baru",
@@ -35,6 +36,7 @@
     "submitting": "Membuat akun...",
     "hasAccount": "Sudah memiliki akun?",
     "loginLink": "Masuk di sini",
-    "errorDefault": "Gagal mendaftarkan akun."
+    "errorDefault": "Gagal mendaftarkan akun.",
+    "errorNetwork": "Tidak dapat terhubung ke server untuk mendaftar. Periksa koneksi internet Anda atau coba beberapa saat lagi."
   }
 }
