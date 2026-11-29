@@ -12,8 +12,9 @@ export const getApiBaseUrl = (configuredUrl = import.meta.env?.VITE_API_BASE_URL
     if (host === 'localhost' || host === '127.0.0.1') {
       return `${proto}//${host}:8001`;
     }
+    return '';
   }
-  return 'http://127.0.0.1:8001';
+  return '';
 };
 
 export const API_BASE_URL = getApiBaseUrl();
