@@ -50,6 +50,26 @@ const DocumentChecking = () => {
     return [];
   };
 
+  const ensureCompleteItems = (val) => {
+    const items = ensureArray(val);
+    const seen = new Set();
+    const out = [];
+    items.forEach((entry) => {
+      String(entry || '')
+        .split(/[,;\n]+/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .forEach((part) => {
+          const key = part.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(part);
+          }
+        });
+    });
+    return out;
+  };
+
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file) return;
@@ -209,16 +229,39 @@ const DocumentChecking = () => {
 
         {result ? (
           <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            {ensureArray(result.evaluation?.Complete).length > 0 && (
+            {ensureCompleteItems(result.evaluation?.Complete).length > 0 && (
               <div style={{ borderLeft: '3px solid #047857', paddingLeft: '1rem' }}>
-                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#047857', margin: '0 0 0.55rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <CheckCircle2 size={18} /> {t('claimBpjs.result.complete')}
+                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#047857', margin: '0 0 0.65rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <CheckCircle2 size={18} aria-hidden="true" /> {t('claimBpjs.result.complete')}
                 </h4>
-                <ul style={{ paddingLeft: '1.25rem', color: 'var(--text-main)', fontSize: '0.875rem', lineHeight: '1.6', margin: 0 }}>
-                  {ensureArray(result.evaluation.Complete).map((item, idx) => (
-                    <li key={idx}>{item}</li>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                    gap: '0.65rem',
+                  }}
+                >
+                  {ensureCompleteItems(result.evaluation.Complete).map((item, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.55rem',
+                        padding: '0.65rem 0.85rem',
+                        backgroundColor: '#ecfdf5',
+                        border: '1px solid #bbf7d0',
+                        borderRadius: '8px',
+                        color: '#065f46',
+                        fontSize: '0.875rem',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <CheckCircle2 size={16} color="#047857" style={{ flexShrink: 0 }} aria-hidden="true" />
+                      <span>{item}</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
 
