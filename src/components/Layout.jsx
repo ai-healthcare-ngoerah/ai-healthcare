@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { NavLink, Outlet, Navigate, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LayoutDashboard, FileCheck, Stethoscope, Activity, BookOpen, Settings, HelpCircle, LogOut, MessageCircle, MessageSquare, ArrowLeft, User, ChevronDown, FileText, Menu, Globe, Bot, ShieldCheck, Calendar, CalendarCheck, X, Sliders, Sparkles, Layers, Clock, Users, Cpu, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -48,6 +48,13 @@ const Layout = () => {
   const currentTab = searchParams.get('tab');
 
   const isSuperAdmin = user?.role === 'superadmin';
+  const isScribeOnly = user?.role === 'scribe';
+  const isScribeRoute = location.pathname.startsWith('/app/asisten-medis') ||
+    location.pathname.startsWith('/app/basis-pengetahuan');
+
+  if (isScribeOnly && !isScribeRoute) {
+    return <Navigate to="/app/asisten-medis" replace />;
+  }
 
   const isSystemContext = location.pathname.startsWith('/app/admin') ||
     location.pathname.startsWith('/app/superadmin') ||
@@ -91,24 +98,26 @@ const Layout = () => {
         </div>
 
         <nav className="sidebar-nav">
-          <button
-            onClick={() => { closeSidebarOnMobile(); navigate('/options'); }}
-            className="nav-link"
-            style={{
-              marginBottom: '0.65rem',
-              background: '#f1f5f9',
-              border: 'none',
-              cursor: 'pointer',
-              textAlign: 'left',
-              width: '100%',
-              color: 'var(--text-main)',
-              fontWeight: 600
-            }}
-            title="Buka Hub Layanan Klinis"
-          >
-            <LayoutDashboard size={18} color="var(--primary-color)" />
-            <span>{t('layout.back')}</span>
-          </button>
+          {!isScribeOnly && (
+            <button
+              onClick={() => { closeSidebarOnMobile(); navigate('/options'); }}
+              className="nav-link"
+              style={{
+                marginBottom: '0.65rem',
+                background: '#f1f5f9',
+                border: 'none',
+                cursor: 'pointer',
+                textAlign: 'left',
+                width: '100%',
+                color: 'var(--text-main)',
+                fontWeight: 600
+              }}
+              title="Buka Hub Layanan Klinis"
+            >
+              <LayoutDashboard size={18} color="var(--primary-color)" />
+              <span>{t('layout.back')}</span>
+            </button>
+          )}
 
           {isSystemContext ? (
             <>
@@ -447,7 +456,7 @@ const Layout = () => {
                 </div>
                 <div className="header-user-info" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', lineHeight: 1.2 }}>
                   <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{user?.name || user?.email?.split('@')[0] || t('layout.header.userDefault')}</span>
-                  <span style={{ fontSize: '0.65rem', color: user?.role === 'demo' ? '#059669' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: user?.role === 'demo' ? 700 : 500 }}>{user?.role === 'demo' ? 'DEMO EVALUATOR' : (user?.role || 'Staff Medis')}</span>
+                  <span style={{ fontSize: '0.65rem', color: user?.role === 'demo' || user?.role === 'scribe' ? '#059669' : 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: user?.role === 'demo' || user?.role === 'scribe' ? 700 : 500 }}>{user?.role === 'demo' ? 'DEMO EVALUATOR' : user?.role === 'scribe' ? 'MEDICAL SCRIBE' : (user?.role || 'Staff Medis')}</span>
                 </div>
                 <ChevronDown size={14} color="var(--text-muted)" style={{ transform: isDropdownOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', marginLeft: '0.25rem' }} />
               </button>
@@ -466,41 +475,43 @@ const Layout = () => {
                   </div>
 
                   {/* Manajemen & Sistem Links */}
-                  <div style={{ marginBottom: '0.5rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>
-                    <div style={{ padding: '0.25rem 0.5rem 0.4rem', fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8' }}>
-                      {t('layout.sections.admin')}
+                  {!isScribeOnly && (
+                    <div style={{ marginBottom: '0.5rem', paddingBottom: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>
+                      <div style={{ padding: '0.25rem 0.5rem 0.4rem', fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#94a3b8' }}>
+                        {t('layout.sections.admin')}
+                      </div>
+                      <button
+                        onClick={() => { setIsDropdownOpen(false); navigate('/app/panduan'); }}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: '0.6rem',
+                          background: 'none', border: 'none', color: 'var(--text-main)',
+                          cursor: 'pointer', fontWeight: 500, width: '100%',
+                          padding: '0.5rem', borderRadius: 'var(--radius-sm)',
+                          textAlign: 'left', fontSize: '0.85rem'
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
+                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        <HelpCircle size={16} color="var(--primary-color)" />
+                        {t('layout.nav.guide')}
+                      </button>
+                      <button
+                        onClick={() => { setIsDropdownOpen(false); navigate('/app/pengaturan'); }}
+                        style={{
+                          display: 'flex', alignItems: 'center', gap: '0.6rem',
+                          background: 'none', border: 'none', color: 'var(--text-main)',
+                          cursor: 'pointer', fontWeight: 500, width: '100%',
+                          padding: '0.5rem', borderRadius: 'var(--radius-sm)',
+                          textAlign: 'left', fontSize: '0.85rem'
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
+                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                      >
+                        <Settings size={16} color="var(--primary-color)" />
+                        {t('layout.nav.settings')}
+                      </button>
                     </div>
-                    <button
-                      onClick={() => { setIsDropdownOpen(false); navigate('/app/panduan'); }}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: '0.6rem',
-                        background: 'none', border: 'none', color: 'var(--text-main)',
-                        cursor: 'pointer', fontWeight: 500, width: '100%',
-                        padding: '0.5rem', borderRadius: 'var(--radius-sm)',
-                        textAlign: 'left', fontSize: '0.85rem'
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      <HelpCircle size={16} color="var(--primary-color)" />
-                      {t('layout.nav.guide')}
-                    </button>
-                    <button
-                      onClick={() => { setIsDropdownOpen(false); navigate('/app/pengaturan'); }}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: '0.6rem',
-                        background: 'none', border: 'none', color: 'var(--text-main)',
-                        cursor: 'pointer', fontWeight: 500, width: '100%',
-                        padding: '0.5rem', borderRadius: 'var(--radius-sm)',
-                        textAlign: 'left', fontSize: '0.85rem'
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'}
-                      onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                    >
-                      <Settings size={16} color="var(--primary-color)" />
-                      {t('layout.nav.settings')}
-                    </button>
-                  </div>
+                  )}
 
                   <button
                     onClick={() => i18n.changeLanguage(i18n.language === 'en' ? 'id' : 'en')}

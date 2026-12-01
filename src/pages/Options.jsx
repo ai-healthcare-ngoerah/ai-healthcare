@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft, LogOut, User, ChevronDown, Globe,
@@ -48,6 +48,7 @@ const Options = () => {
   const isStaff = role === 'staff';
   const isPatient = role === 'patient';
   const isDemo = role === 'demo';
+  const isScribe = role === 'scribe';
   const isGuest = !isAuthenticated;
 
   // Role Badge Styling Helper
@@ -67,6 +68,8 @@ const Options = () => {
         return { label: t('options.roles.patient', 'Pasien'), bg: '#f0fdf4', color: '#15803d', border: '#bbf7d0' };
       case 'demo':
         return { label: t('options.roles.demo', 'Demo Evaluator'), bg: '#ecfdf5', color: '#059669', border: '#a7f3d0' };
+      case 'scribe':
+        return { label: t('options.roles.scribe', 'Medical Scribe'), bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' };
       default:
         return { label: t('options.roles.guest', 'Tamu'), bg: '#f8fafc', color: '#64748b', border: '#e2e8f0' };
     }
@@ -84,7 +87,7 @@ const Options = () => {
       badgeBg: '#ecfdf5',
       badgeColor: '#047857',
       path: '/app/asisten-medis',
-      visible: isSuperAdmin || isAdmin || isDoctor || isNurse
+      visible: isSuperAdmin || isAdmin || isDoctor || isNurse || isScribe
     },
     // Verifikasi Klaim BPJS - Casemix
     {
@@ -149,7 +152,7 @@ const Options = () => {
       badgeBg: '#ecfdf5',
       badgeColor: '#047857',
       path: '/app/antrean/rawat-jalan',
-      visible: true
+      visible: !isScribe
     },
     // 5. Antrean Rawat Inap - Public & All Roles
     {
@@ -162,7 +165,7 @@ const Options = () => {
       badgeBg: '#f5f3ff',
       badgeColor: '#6d28d9',
       path: '/app/antrean/rawat-inap',
-      visible: true
+      visible: !isScribe
     },
     // 6. Jadwal Dokter - Public & All Roles
     {
@@ -175,7 +178,7 @@ const Options = () => {
       badgeBg: '#f0f9ff',
       badgeColor: '#0284c7',
       path: '/app/jadwal-dokter',
-      visible: true
+      visible: !isScribe
     },
     // 7. Dashboard Analisis - Healthcare Data Science
     {
@@ -361,6 +364,10 @@ const Options = () => {
       </>
     );
   };
+
+  if (isScribe) {
+    return <Navigate to="/app/asisten-medis" replace />;
+  }
 
   return (
     <div className="options-page">

@@ -21,8 +21,12 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      await login(email, password);
-      navigate('/options');
+      const loggedInUser = await login(email, password);
+      if (loggedInUser?.role === 'scribe') {
+        navigate('/app/asisten-medis', { replace: true });
+      } else {
+        navigate('/options');
+      }
     } catch (err) {
       setError(getAuthErrorMessage(err, t, 'login'));
     } finally {
