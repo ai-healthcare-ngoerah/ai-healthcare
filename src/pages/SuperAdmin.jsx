@@ -213,6 +213,7 @@ const SuperAdmin = () => {
       case 'admin': return { bg: '#fff7ed', color: '#c2410c', border: '#ffedd5', label: t('admin.users.roleAdmin') || 'Admin' };
       case 'doctor': return { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0', label: t('admin.users.roleDoctor') || 'Doctor' };
       case 'nurse': return { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe', label: t('admin.users.roleNurse') || 'Nurse' };
+      case 'scribe': return { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0', label: 'Medical Scribe' };
       case 'staff': return { bg: '#f5f3ff', color: '#6d28d9', border: '#ddd6fe', label: t('admin.users.roleStaff') || 'Staff' };
       case 'client': return { bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4', label: t('admin.users.roleClient') || 'Client' };
       default: return { bg: '#f8fafc', color: '#475569', border: '#e2e8f0', label: t('admin.users.rolePatient') || 'Patient' };
@@ -991,6 +992,7 @@ const SuperAdmin = () => {
                   <option value="admin">{t('admin.users.roleAdmin')}</option>
                   <option value="doctor">{t('admin.users.roleDoctor')}</option>
                   <option value="nurse">{t('admin.users.roleNurse')}</option>
+                  <option value="scribe">Medical Scribe</option>
                   <option value="staff">{t('admin.users.roleStaff')}</option>
                   <option value="patient">{t('admin.users.rolePatient')}</option>
                 </select>
@@ -1206,6 +1208,7 @@ const SuperAdmin = () => {
                   <option value="admin">{t('admin.users.roleAdmin')}</option>
                   <option value="doctor">{t('admin.users.roleDoctor')}</option>
                   <option value="nurse">{t('admin.users.roleNurse')}</option>
+                  <option value="scribe">Medical Scribe</option>
                   <option value="staff">{t('admin.users.roleStaff')}</option>
                   <option value="patient">{t('admin.users.rolePatient')}</option>
                   <option value="client">{t('admin.users.roleClient') || 'Client'}</option>

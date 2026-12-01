@@ -17,7 +17,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Guide from './pages/Guide';
 import ProtectedRoute from './components/ProtectedRoute';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { ToastContainer } from './components/common/ToastContainer';
 import { ConfirmDialogModal } from './components/common/ConfirmDialogModal';
@@ -44,6 +44,14 @@ import ConnectReservation from './pages/ConnectReservation';
 import ModelManagement from './pages/ModelManagement';
 import SuperAdminPanel from './pages/SuperAdminPanel';
 
+function ScribeRestrictedRoute({ children }) {
+  const { user } = useAuth();
+  if (user?.role === 'scribe') {
+    return <Navigate to="/app/asisten-medis" replace />;
+  }
+  return children;
+}
+
 function App() {
   return (
     <AuthProvider>
@@ -64,23 +72,23 @@ function App() {
             <Route path="/register" element={<Register />} />
 
             {/* Protected Routes (Bypassed) */}
-            <Route path="/claim-verification" element={<ClaimVerification />} />
+            <Route path="/claim-verification" element={<ScribeRestrictedRoute><ClaimVerification /></ScribeRestrictedRoute>} />
             {/* Standalone Reservation Forms (Without Sidebar/Layout) */}
-            <Route path="/reservasi" element={<ReservationForm />} />
-            <Route path="/app/reservation" element={<ReservationForm />} />
-            <Route path="/patient/portal/:portalToken" element={<PatientPortal />} />
+            <Route path="/reservasi" element={<ScribeRestrictedRoute><ReservationForm /></ScribeRestrictedRoute>} />
+            <Route path="/app/reservation" element={<ScribeRestrictedRoute><ReservationForm /></ScribeRestrictedRoute>} />
+            <Route path="/patient/portal/:portalToken" element={<ScribeRestrictedRoute><PatientPortal /></ScribeRestrictedRoute>} />
 
             {/* Antrean & Jadwal Dokter Workspaces */}
-            <Route path="/antrean/rawat-jalan" element={<RawatJalan />} />
-            <Route path="/app/antrean/rawat-jalan" element={<RawatJalan />} />
-            <Route path="/antrean/rawat-jalan/semua" element={<DaftarRawatJalan />} />
-            <Route path="/app/antrean/rawat-jalan/semua" element={<DaftarRawatJalan />} />
-            <Route path="/antrean/rawat-inap" element={<RawatInap />} />
-            <Route path="/app/antrean/rawat-inap" element={<RawatInap />} />
-            <Route path="/antrean/rawat-inap/semua" element={<DaftarRawatInap />} />
-            <Route path="/app/antrean/rawat-inap/semua" element={<DaftarRawatInap />} />
-            <Route path="/jadwal-dokter" element={<JadwalDokter />} />
-            <Route path="/app/jadwal-dokter" element={<JadwalDokter />} />
+            <Route path="/antrean/rawat-jalan" element={<ScribeRestrictedRoute><RawatJalan /></ScribeRestrictedRoute>} />
+            <Route path="/app/antrean/rawat-jalan" element={<ScribeRestrictedRoute><RawatJalan /></ScribeRestrictedRoute>} />
+            <Route path="/antrean/rawat-jalan/semua" element={<ScribeRestrictedRoute><DaftarRawatJalan /></ScribeRestrictedRoute>} />
+            <Route path="/app/antrean/rawat-jalan/semua" element={<ScribeRestrictedRoute><DaftarRawatJalan /></ScribeRestrictedRoute>} />
+            <Route path="/antrean/rawat-inap" element={<ScribeRestrictedRoute><RawatInap /></ScribeRestrictedRoute>} />
+            <Route path="/app/antrean/rawat-inap" element={<ScribeRestrictedRoute><RawatInap /></ScribeRestrictedRoute>} />
+            <Route path="/antrean/rawat-inap/semua" element={<ScribeRestrictedRoute><DaftarRawatInap /></ScribeRestrictedRoute>} />
+            <Route path="/app/antrean/rawat-inap/semua" element={<ScribeRestrictedRoute><DaftarRawatInap /></ScribeRestrictedRoute>} />
+            <Route path="/jadwal-dokter" element={<ScribeRestrictedRoute><JadwalDokter /></ScribeRestrictedRoute>} />
+            <Route path="/app/jadwal-dokter" element={<ScribeRestrictedRoute><JadwalDokter /></ScribeRestrictedRoute>} />
 
             {/* Admission & Queue Redirects */}
             <Route path="/antrean/reservasi" element={<Navigate to="/app/ai-agent/reservasi" replace />} />

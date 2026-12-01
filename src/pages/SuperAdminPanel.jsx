@@ -190,6 +190,7 @@ const SuperAdminPanel = () => {
       case 'admin': return { bg: '#fff7ed', color: '#c2410c', border: '#ffedd5', label: 'Admin' };
       case 'doctor': return { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0', label: 'Doctor' };
       case 'nurse': return { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe', label: 'Nurse' };
+      case 'scribe': return { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0', label: 'Medical Scribe' };
       case 'staff': return { bg: '#f5f3ff', color: '#6d28d9', border: '#ddd6fe', label: 'Staff' };
       case 'client': return { bg: '#f0fdfa', color: '#0f766e', border: '#99f6e4', label: 'Client' };
       default: return { bg: '#f8fafc', color: '#475569', border: '#e2e8f0', label: 'Patient' };
@@ -881,6 +882,7 @@ const SuperAdminPanel = () => {
                   <option value="client">Client</option>
                   <option value="doctor">Dokter</option>
                   <option value="nurse">Perawat</option>
+                  <option value="scribe">Medical Scribe</option>
                   <option value="staff">Staf</option>
                   <option value="patient">Pasien</option>
                 </select>
