@@ -164,15 +164,23 @@ const DashboardAIWidget = ({
   }, [i18n.language, metrics, billingForecast, patientsForecast, timeframe]);
 
   const runAnalysis = useCallback(async (customQuestion = '', options = {}) => {
-    const { appendUserTurn = false, resetThread = false } = options;
+    const { appendUserTurn = false, resetThread = false, replaceMessageId = null } = options;
     const trimmedQ = (customQuestion || '').trim();
     const seq = ++requestSeqRef.current;
 
     const historySnapshot = resetThread
       ? []
       : messagesRef.current
+          .filter((m) => m.id !== replaceMessageId)
           .slice(-6)
           .map((m) => ({ role: m.role, text: m.text }));
+
+    const upsertAssistantReply = (prev, entry) => {
+      if (replaceMessageId && prev.some((m) => m.id === replaceMessageId)) {
+        return prev.map((m) => (m.id === replaceMessageId ? entry : m));
+      }
+      return [...prev, entry];
+    };
 
     if (resetThread) {
       setMessages([]);
@@ -215,48 +223,45 @@ const DashboardAIWidget = ({
       if (seq !== requestSeqRef.current) return;
 
       if (res && res.summary) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId(),
+        setMessages((prev) =>
+          upsertAssistantReply(prev, {
+            id: replaceMessageId || nextId(),
             role: 'assistant',
             text: res.summary,
             highlights: res.highlights || [],
             source: res.source || 'ai',
             isFallback: res.source === 'fallback',
             retryQuestion: trimmedQ
-          }
-        ]);
+          })
+        );
       } else {
         const fb = buildLocalFallback(trimmedQ);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId(),
+        setMessages((prev) =>
+          upsertAssistantReply(prev, {
+            id: replaceMessageId || nextId(),
             role: 'assistant',
             text: fb.summary,
             highlights: fb.highlights,
             source: 'fallback',
             isFallback: true,
             retryQuestion: trimmedQ
-          }
-        ]);
+          })
+        );
       }
     } catch {
       if (seq !== requestSeqRef.current) return;
       const fb = buildLocalFallback(trimmedQ);
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId(),
+      setMessages((prev) =>
+        upsertAssistantReply(prev, {
+          id: replaceMessageId || nextId(),
           role: 'assistant',
           text: fb.summary,
           highlights: fb.highlights,
           source: 'fallback',
           isFallback: true,
           retryQuestion: trimmedQ
-        }
-      ]);
+        })
+      );
     } finally {
       if (seq === requestSeqRef.current) {
         setLoading(false);
@@ -301,11 +306,6 @@ const DashboardAIWidget = ({
     if (!trimmed || loading) return;
     setQuestion('');
     runAnalysis(trimmed, { appendUserTurn: true });
-  };
-
-  const handleQuickPrompt = (promptText) => {
-    if (loading) return;
-    runAnalysis(promptText, { appendUserTurn: true });
   };
 
   const content = (
@@ -378,7 +378,7 @@ const DashboardAIWidget = ({
                         <button
                           type="button"
                           className="da-ai-retry-btn"
-                          onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false })}
+                          onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
                           disabled={loading}
                         >
                           {t('analytics.aiAnalyst.retryAction')}
@@ -397,24 +397,6 @@ const DashboardAIWidget = ({
               </div>
             )}
 
-            <div className="da-ai-quick-prompts">
-              <button
-                type="button"
-                className="da-ai-prompt-chip"
-                onClick={() => handleQuickPrompt(t('analytics.aiAnalyst.quickPrompt1'))}
-                disabled={loading}
-              >
-                {t('analytics.aiAnalyst.quickPrompt1')}
-              </button>
-              <button
-                type="button"
-                className="da-ai-prompt-chip"
-                onClick={() => handleQuickPrompt(t('analytics.aiAnalyst.quickPrompt2'))}
-                disabled={loading}
-              >
-                {t('analytics.aiAnalyst.quickPrompt2')}
-              </button>
-            </div>
             <div ref={bodyEndRef} aria-hidden="true" />
           </div>
 

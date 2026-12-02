@@ -205,31 +205,6 @@
   }
 }
 
-.lfa-quick-prompts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.lfa-prompt-chip {
-  border: none;
-  background: #f1f5f9;
-  color: #475569;
-  padding: 0.5rem 0.85rem;
-  min-height: 36px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-.lfa-prompt-chip:hover {
-  background: #ecfdf5;
-  color: #047857;
-}
-
 .lfa-demo-cta {
   display: inline-flex;
   align-items: center;
@@ -293,7 +268,6 @@
 
 .lfa-fab:focus-visible,
 .lfa-close-btn:focus-visible,
-.lfa-prompt-chip:focus-visible,
 .lfa-demo-cta:focus-visible,
 .lfa-retry-btn:focus-visible,
 .lfa-input:focus-visible,
@@ -306,7 +280,6 @@
   .lfa-fab,
   .lfa-drawer,
   .lfa-close-btn,
-  .lfa-prompt-chip,
   .lfa-demo-cta,
   .lfa-send-btn,
   .lfa-drawer .spin {
