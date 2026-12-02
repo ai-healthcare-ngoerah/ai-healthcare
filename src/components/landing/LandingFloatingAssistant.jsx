@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Bot, X, Send, ArrowRight, RefreshCw } from 'lucide-react';
@@ -12,16 +12,30 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
 
+  const requestSeqRef = useRef(0);
+  const msgCounterRef = useRef(0);
+  const messagesEndRef = useRef(null);
+  const messagesRef = useRef(messages);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
   const isEn = i18n.language === 'en';
 
+  const nextId = () => {
+    msgCounterRef.current += 1;
+    return `lfa-msg-${msgCounterRef.current}`;
+  };
+
   const getFallbackReply = (text) => {
-    const q = text.toLowerCase();
+    const q = (text || '').toLowerCase();
     if (/trial|gratis|free|harga|paket|price|cost|demo/i.test(q)) {
       return isEn
         ? 'USADA AI offers a 1-month free trial of our Standard Suite for the first 3 partner clinics or hospitals, deployed securely on your local server without long-term lock-in. Click "Book Free Clinic Demo" below to schedule onboarding.'
         : 'USADA AI menyediakan uji coba gratis 1 bulan untuk Paket Standar bagi 3 klinik atau RS mitra pertama, dipasang aman langsung di server faskes tanpa kontrak mengikat. Klik tombol "Jadwalkan Demo Gratis" di bawah untuk mendaftar.';
     }
-    if (/modul|fitur|layanan|feature|scribe|bpjs|whatsapp|analytics/i.test(q)) {
+    if (/modul|fitur|layanan|feature|scribe|bpjs|whatsapp|analytics|antre|booking/i.test(q)) {
       return isEn
         ? 'USADA AI covers 5 integrated modules: AI Medical Scribe (SOAP & ICD-10), BPJS Claim Verification, Smart Admission & Queue, Omnichannel WhatsApp AI, and the Operational Analytics Dashboard.'
         : 'USADA AI mencakup 5 modul terintegrasi: AI Medical Scribe (SOAP & ICD-10), Verifikasi Klaim BPJS, Admisi & Antrean Cerdas, WhatsApp AI Omnichannel, dan Dashboard Analisis Operasional.';
@@ -30,6 +44,12 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
       ? 'USADA AI automates clinical documentation, BPJS claim checks, and patient admission workflows in compliance with PMK 24/2022 and SatuSehat. Use the button below to schedule a tailored clinic demo.'
       : 'USADA AI mengotomatiskan pencatatan rekam medis, audit klaim BPJS, dan alur admisi pasien sesuai standar PMK 24/2022 dan SatuSehat. Gunakan tombol di bawah untuk menjadwalkan demo langsung.';
   };
+
+  useEffect(() => {
+    if (isOpen && messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [isOpen, messages, loading]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -41,27 +61,59 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  const sendMessage = async (text) => {
-    const trimmed = text.trim();
+  const sendMessage = async (text, options = {}) => {
+    const { appendUserTurn = true } = options;
+    const trimmed = (text || '').trim();
     if (!trimmed || loading) return;
 
-    setMessages((prev) => [...prev, { role: 'user', text: trimmed }]);
+    const seq = ++requestSeqRef.current;
+    const historySnapshot = messagesRef.current
+      .slice(-6)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    if (appendUserTurn) {
+      setMessages((prev) => [...prev, { id: nextId(), role: 'user', text: trimmed }]);
+    }
     setLoading(true);
 
     try {
-      const res = await chatWithAiAgent(trimmed, 'web');
+      const res = await chatWithAiAgent(
+        trimmed,
+        'web',
+        null,
+        historySnapshot,
+        isEn ? 'en' : 'id'
+      );
+      if (seq !== requestSeqRef.current) return;
+
       const reply = res?.reply || res?.response || res?.message;
+      const isFallback = !reply || res?.source === 'fallback';
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: reply || getFallbackReply(trimmed) }
+        {
+          id: nextId(),
+          role: 'assistant',
+          text: reply || getFallbackReply(trimmed),
+          isFallback,
+          retryQuestion: trimmed
+        }
       ]);
     } catch {
+      if (seq !== requestSeqRef.current) return;
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: getFallbackReply(trimmed) }
+        {
+          id: nextId(),
+          role: 'assistant',
+          text: getFallbackReply(trimmed),
+          isFallback: true,
+          retryQuestion: trimmed
+        }
       ]);
     } finally {
-      setLoading(false);
+      if (seq === requestSeqRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -70,7 +122,7 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
     if (!input.trim() || loading) return;
     const text = input;
     setInput('');
-    sendMessage(text);
+    sendMessage(text, { appendUserTurn: true });
   };
 
   const content = (
@@ -103,11 +155,26 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
           <div className="lfa-drawer-body">
             <p className="lfa-greeting">{t('landing.floatingAssistant.greeting')}</p>
 
-            {messages.length > 0 && (
+            {(messages.length > 0 || loading) && (
               <div className="lfa-messages">
-                {messages.map((msg, idx) => (
-                  <div key={idx} className={`lfa-msg lfa-msg-${msg.role}`}>
-                    {msg.text}
+                {messages.map((msg) => (
+                  <div key={msg.id} className={`lfa-msg lfa-msg-${msg.role}`}>
+                    <span>{msg.text}</span>
+                    {msg.role === 'assistant' && msg.isFallback && (
+                      <div className="lfa-msg-footer">
+                        <span className="lfa-fallback-note">
+                          {t('landing.floatingAssistant.fallbackNotice')}
+                        </span>
+                        <button
+                          type="button"
+                          className="lfa-retry-btn"
+                          onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false })}
+                          disabled={loading}
+                        >
+                          {t('landing.floatingAssistant.retryAction')}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
                 {loading && (
@@ -151,6 +218,7 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
                 <ArrowRight size={15} />
               </button>
             )}
+            <div ref={messagesEndRef} aria-hidden="true" />
           </div>
 
           <form className="lfa-drawer-form" onSubmit={handleSubmit}>

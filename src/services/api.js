@@ -160,8 +160,18 @@ export const sendWahaDirectWebhook = (phone, text) =>
     }
   });
 
-export const chatWithAiAgent = (message, channel = 'web', phone = null) =>
-  apiFetch('/agent/chat', { method: 'POST', body: { message, channel, phone } });
+export const chatWithAiAgent = (
+  message,
+  channel = 'web',
+  phone = null,
+  history = [],
+  language = 'id'
+) =>
+  apiFetch('/ai-agent/chat', {
+    method: 'POST',
+    auth: false,
+    body: { message, channel, phone, history, language }
+  });
 
 export const getWhatsappAiSummary = (timeframe = 'day', startDate = null, endDate = null) => {
   let url = `/ai-agent/summary?timeframe=${encodeURIComponent(timeframe)}`;

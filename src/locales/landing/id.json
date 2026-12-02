@@ -265,6 +265,8 @@
     "inputPlaceholder": "Tanyakan tentang USADA AI...",
     "sendAria": "Kirim pertanyaan",
     "demoCta": "Jadwalkan Demo Gratis",
-    "loading": "Menyiapkan jawaban..."
+    "loading": "Menyiapkan jawaban...",
+    "fallbackNotice": "Jawaban cepat lokal (koneksi AI server terganggu).",
+    "retryAction": "Coba lagi"
   }
 }
