@@ -147,6 +147,41 @@
   align-self: flex-start;
   background: #f1f5f9;
   color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lfa-msg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #cbd5e1;
+}
+
+.lfa-fallback-note {
+  font-size: 0.7rem;
+  color: #475569;
+}
+
+.lfa-retry-btn {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 6px;
+  padding: 0.18rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.lfa-retry-btn:hover {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #6ee7b7;
 }
 
 .lfa-loading {
@@ -155,6 +190,19 @@
   gap: 0.45rem;
   font-size: 0.8rem;
   color: #475569;
+}
+
+.lfa-drawer .spin {
+  animation: lfaSpin 0.9s linear infinite;
+}
+
+@keyframes lfaSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .lfa-quick-prompts {
@@ -241,6 +289,30 @@
 .lfa-send-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.lfa-fab:focus-visible,
+.lfa-close-btn:focus-visible,
+.lfa-prompt-chip:focus-visible,
+.lfa-demo-cta:focus-visible,
+.lfa-retry-btn:focus-visible,
+.lfa-input:focus-visible,
+.lfa-send-btn:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lfa-fab,
+  .lfa-drawer,
+  .lfa-close-btn,
+  .lfa-prompt-chip,
+  .lfa-demo-cta,
+  .lfa-send-btn,
+  .lfa-drawer .spin {
+    animation: none;
+    transition: none;
+  }
 }
 
 @media (max-width: 640px) {

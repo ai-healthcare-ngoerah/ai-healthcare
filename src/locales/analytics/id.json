@@ -118,6 +118,8 @@
     "quickPrompt2": "Proyeksi pendapatan dan kunjungan",
     "inputPlaceholder": "Tanyakan tentang data dasbor...",
     "sendAria": "Kirim pertanyaan",
-    "highlightsLabel": "Temuan Utama"
+    "highlightsLabel": "Temuan Utama",
+    "fallbackNotice": "Mode ringkasan metrik lokal (server AI sibuk/offline).",
+    "retryAction": "Coba lagi"
   }
 }

@@ -265,6 +265,8 @@
     "inputPlaceholder": "Ask about USADA AI...",
     "sendAria": "Send message",
     "demoCta": "Book Free Clinic Demo",
-    "loading": "Checking answer..."
+    "loading": "Checking answer...",
+    "fallbackNotice": "Local quick reply (AI server connection interrupted).",
+    "retryAction": "Retry"
   }
 }

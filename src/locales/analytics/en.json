@@ -118,6 +118,8 @@
     "quickPrompt2": "Revenue & visit outlook",
     "inputPlaceholder": "Ask about these metrics...",
     "sendAria": "Send question",
-    "highlightsLabel": "Key Findings"
+    "highlightsLabel": "Key Findings",
+    "fallbackNotice": "Local metrics summary mode (AI gateway busy or offline).",
+    "retryAction": "Retry"
   }
 }
