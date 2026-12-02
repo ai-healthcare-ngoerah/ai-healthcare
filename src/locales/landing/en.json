@@ -260,8 +260,6 @@
     "closeAria": "Close USADA AI Assistant",
     "title": "USADA AI Assistant",
     "greeting": "Ask about clinical AI modules, BPJS verification, WhatsApp automation, or our 1-month free trial.",
-    "quickPrompt1": "What AI modules are included?",
-    "quickPrompt2": "How does the 1-month free trial work?",
     "inputPlaceholder": "Ask about USADA AI...",
     "sendAria": "Send message",
     "demoCta": "Book Free Clinic Demo",

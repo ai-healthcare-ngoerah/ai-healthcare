@@ -249,31 +249,6 @@
   line-height: 1.45;
 }
 
-.da-ai-quick-prompts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-}
-
-.da-ai-prompt-chip {
-  border: none;
-  background: #f1f5f9;
-  color: #475569;
-  padding: 0.5rem 0.85rem;
-  min-height: 36px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-  text-align: left;
-}
-
-.da-ai-prompt-chip:hover {
-  background: #ecfdf5;
-  color: #047857;
-}
-
 .da-ai-drawer-form {
   display: flex;
   align-items: center;
@@ -315,7 +290,6 @@
 
 .da-ai-fab:focus-visible,
 .da-ai-icon-btn:focus-visible,
-.da-ai-prompt-chip:focus-visible,
 .da-ai-retry-btn:focus-visible,
 .da-ai-input:focus-visible,
 .da-ai-send-btn:focus-visible {
@@ -327,7 +301,6 @@
   .da-ai-fab,
   .da-ai-drawer,
   .da-ai-icon-btn,
-  .da-ai-prompt-chip,
   .da-ai-send-btn,
   .da-ai-drawer .spin {
     animation: none;

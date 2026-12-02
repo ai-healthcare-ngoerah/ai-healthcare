@@ -114,8 +114,6 @@
     "closeAria": "Close AI summary",
     "refreshAria": "Re-analyze dashboard",
     "loading": "Analyzing dashboard metrics...",
-    "quickPrompt1": "Queue & clinic capacity risk",
-    "quickPrompt2": "Revenue & visit outlook",
     "inputPlaceholder": "Ask about these metrics...",
     "sendAria": "Send question",
     "highlightsLabel": "Key Findings",

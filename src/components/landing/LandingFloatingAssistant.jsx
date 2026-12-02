@@ -62,14 +62,22 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
   }, [isOpen]);
 
   const sendMessage = async (text, options = {}) => {
-    const { appendUserTurn = true } = options;
+    const { appendUserTurn = true, replaceMessageId = null } = options;
     const trimmed = (text || '').trim();
     if (!trimmed || loading) return;
 
     const seq = ++requestSeqRef.current;
     const historySnapshot = messagesRef.current
+      .filter((m) => m.id !== replaceMessageId)
       .slice(-6)
       .map((m) => ({ role: m.role, text: m.text }));
+
+    const upsertAssistantReply = (prev, entry) => {
+      if (replaceMessageId && prev.some((m) => m.id === replaceMessageId)) {
+        return prev.map((m) => (m.id === replaceMessageId ? entry : m));
+      }
+      return [...prev, entry];
+    };
 
     if (appendUserTurn) {
       setMessages((prev) => [...prev, { id: nextId(), role: 'user', text: trimmed }]);
@@ -88,28 +96,26 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
 
       const reply = res?.reply || res?.response || res?.message;
       const isFallback = !reply || res?.source === 'fallback';
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId(),
+      setMessages((prev) =>
+        upsertAssistantReply(prev, {
+          id: replaceMessageId || nextId(),
           role: 'assistant',
           text: reply || getFallbackReply(trimmed),
           isFallback,
           retryQuestion: trimmed
-        }
-      ]);
+        })
+      );
     } catch {
       if (seq !== requestSeqRef.current) return;
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: nextId(),
+      setMessages((prev) =>
+        upsertAssistantReply(prev, {
+          id: replaceMessageId || nextId(),
           role: 'assistant',
           text: getFallbackReply(trimmed),
           isFallback: true,
           retryQuestion: trimmed
-        }
-      ]);
+        })
+      );
     } finally {
       if (seq === requestSeqRef.current) {
         setLoading(false);
@@ -168,7 +174,7 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
                         <button
                           type="button"
                           className="lfa-retry-btn"
-                          onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false })}
+                          onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
                           disabled={loading}
                         >
                           {t('landing.floatingAssistant.retryAction')}
@@ -185,25 +191,6 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
                 )}
               </div>
             )}
-
-            <div className="lfa-quick-prompts">
-              <button
-                type="button"
-                className="lfa-prompt-chip"
-                onClick={() => sendMessage(t('landing.floatingAssistant.quickPrompt1'))}
-                disabled={loading}
-              >
-                {t('landing.floatingAssistant.quickPrompt1')}
-              </button>
-              <button
-                type="button"
-                className="lfa-prompt-chip"
-                onClick={() => sendMessage(t('landing.floatingAssistant.quickPrompt2'))}
-                disabled={loading}
-              >
-                {t('landing.floatingAssistant.quickPrompt2')}
-              </button>
-            </div>
 
             {onOpenDemo && (
               <button
