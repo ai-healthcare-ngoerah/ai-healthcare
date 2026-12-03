@@ -333,47 +333,54 @@ const DashboardAIWidget = ({
 
           <div className="da-ai-drawer-body">
             <div className="da-ai-messages">
-              <div className="da-ai-msg da-ai-msg-assistant">
-                <p className="da-ai-msg-text">{t('analytics.aiAnalyst.greeting')}</p>
-              </div>
-
-              {messages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className={`da-ai-msg ${msg.role === 'user' ? 'da-ai-msg-user' : 'da-ai-msg-assistant'}`}
-                >
-                  <p className="da-ai-msg-text">{msg.text}</p>
-
-                  {msg.role === 'assistant' && msg.highlights && msg.highlights.length > 0 && (
-                    <div className="da-ai-highlights">
-                      <span className="da-ai-highlights-label">
-                        {t('analytics.aiAnalyst.highlightsLabel')}
-                      </span>
-                      <ul className="da-ai-highlights-list">
-                        {msg.highlights.map((item, idx) => (
-                          <li key={idx}>{item}</li>
-                        ))}
-                      </ul>
+              {[
+                { id: 'da-greeting', role: 'assistant', text: t('analytics.aiAnalyst.greeting') },
+                ...messages
+              ].map((msg) =>
+                msg.role === 'user' ? (
+                  <div key={msg.id} className="da-ai-msg da-ai-msg-user">
+                    <p className="da-ai-msg-text">{msg.text}</p>
+                  </div>
+                ) : (
+                  <div key={msg.id} className="da-ai-msg-row">
+                    <div className="da-ai-msg-avatar" aria-hidden="true">
+                      <Bot size={15} />
                     </div>
-                  )}
+                    <div className="da-ai-msg da-ai-msg-assistant">
+                      <p className="da-ai-msg-text">{msg.text}</p>
 
-                  {msg.role === 'assistant' && msg.isFallback && (
-                    <div className="da-ai-msg-meta">
-                      <span className="da-ai-fallback-note">
-                        {t('analytics.aiAnalyst.fallbackNotice')}
-                      </span>
-                      <button
-                        type="button"
-                        className="da-ai-retry-btn"
-                        onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
-                        disabled={loading}
-                      >
-                        {t('analytics.aiAnalyst.retryAction')}
-                      </button>
+                      {msg.highlights && msg.highlights.length > 0 && (
+                        <div className="da-ai-highlights">
+                          <span className="da-ai-highlights-label">
+                            {t('analytics.aiAnalyst.highlightsLabel')}
+                          </span>
+                          <ul className="da-ai-highlights-list">
+                            {msg.highlights.map((item, idx) => (
+                              <li key={idx}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {msg.isFallback && (
+                        <div className="da-ai-msg-meta">
+                          <span className="da-ai-fallback-note">
+                            {t('analytics.aiAnalyst.fallbackNotice')}
+                          </span>
+                          <button
+                            type="button"
+                            className="da-ai-retry-btn"
+                            onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
+                            disabled={loading}
+                          >
+                            {t('analytics.aiAnalyst.retryAction')}
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  </div>
+                )
+              )}
             </div>
 
             {loading && (

@@ -160,30 +160,40 @@ const LandingFloatingAssistant = () => {
 
           <div className="lfa-drawer-body">
             <div className="lfa-messages">
-              <div className="lfa-msg lfa-msg-assistant">
-                <span>{t('landing.floatingAssistant.greeting')}</span>
-              </div>
-
-              {messages.map((msg) => (
-                <div key={msg.id} className={`lfa-msg lfa-msg-${msg.role}`}>
-                  <span>{msg.text}</span>
-                  {msg.role === 'assistant' && msg.isFallback && (
-                    <div className="lfa-msg-footer">
-                      <span className="lfa-fallback-note">
-                        {t('landing.floatingAssistant.fallbackNotice')}
-                      </span>
-                      <button
-                        type="button"
-                        className="lfa-retry-btn"
-                        onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
-                        disabled={loading}
-                      >
-                        {t('landing.floatingAssistant.retryAction')}
-                      </button>
+              {[
+                { id: 'lfa-greeting', role: 'assistant', text: t('landing.floatingAssistant.greeting') },
+                ...messages
+              ].map((msg) =>
+                msg.role === 'user' ? (
+                  <div key={msg.id} className="lfa-msg lfa-msg-user">
+                    <span>{msg.text}</span>
+                  </div>
+                ) : (
+                  <div key={msg.id} className="lfa-msg-row">
+                    <div className="lfa-msg-avatar" aria-hidden="true">
+                      <Bot size={15} />
                     </div>
-                  )}
-                </div>
-              ))}
+                    <div className="lfa-msg lfa-msg-assistant">
+                      <span>{msg.text}</span>
+                      {msg.isFallback && (
+                        <div className="lfa-msg-footer">
+                          <span className="lfa-fallback-note">
+                            {t('landing.floatingAssistant.fallbackNotice')}
+                          </span>
+                          <button
+                            type="button"
+                            className="lfa-retry-btn"
+                            onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
+                            disabled={loading}
+                          >
+                            {t('landing.floatingAssistant.retryAction')}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              )}
               {loading && (
                 <div className="lfa-loading" role="status" aria-live="polite">
                   <RefreshCw size={14} className="spin" />
