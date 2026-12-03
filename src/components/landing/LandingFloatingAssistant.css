@@ -35,7 +35,8 @@
   z-index: 999;
   width: 390px;
   max-width: calc(100vw - 2rem);
-  max-height: 75vh;
+  height: min(560px, calc(100vh - 7.25rem));
+  max-height: calc(100vh - 7.25rem);
   background: #ffffff;
   border: none;
   border-radius: 16px;
@@ -109,6 +110,8 @@
 }
 
 .lfa-drawer-body {
+  flex: 1;
+  min-height: 0;
   padding: 1.1rem 1.2rem;
   overflow-y: auto;
   display: flex;
@@ -205,28 +208,6 @@
   }
 }
 
-.lfa-demo-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 44px;
-  padding: 0.6rem 1rem;
-  border-radius: 10px;
-  border: none;
-  background: #ecfdf5;
-  color: #047857;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.lfa-demo-cta:hover {
-  background: #d1fae5;
-}
-
 .lfa-drawer-form {
   display: flex;
   align-items: center;
@@ -268,7 +249,6 @@
 
 .lfa-fab:focus-visible,
 .lfa-close-btn:focus-visible,
-.lfa-demo-cta:focus-visible,
 .lfa-retry-btn:focus-visible,
 .lfa-input:focus-visible,
 .lfa-send-btn:focus-visible {
@@ -280,7 +260,6 @@
   .lfa-fab,
   .lfa-drawer,
   .lfa-close-btn,
-  .lfa-demo-cta,
   .lfa-send-btn,
   .lfa-drawer .spin {
     animation: none;
@@ -300,6 +279,7 @@
     bottom: 5.25rem;
     width: auto;
     max-width: none;
-    max-height: 74vh;
+    height: min(520px, 76vh);
+    max-height: 76vh;
   }
 }

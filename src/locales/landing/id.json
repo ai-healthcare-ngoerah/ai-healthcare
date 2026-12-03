@@ -262,7 +262,6 @@
     "greeting": "Tanyakan seputar modul AI klinis, verifikasi klaim BPJS, otomasi WhatsApp, atau uji coba gratis 1 bulan.",
     "inputPlaceholder": "Tanyakan tentang USADA AI...",
     "sendAria": "Kirim pertanyaan",
-    "demoCta": "Jadwalkan Demo Gratis",
     "loading": "Menyiapkan jawaban...",
     "fallbackNotice": "Jawaban cepat lokal (koneksi AI server terganggu).",
     "retryAction": "Coba lagi"

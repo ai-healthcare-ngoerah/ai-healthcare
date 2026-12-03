@@ -809,7 +809,7 @@ const Landing = () => {
         onClose={() => setIsDemoModalOpen(false)}
       />
 
-      <LandingFloatingAssistant onOpenDemo={() => setIsDemoModalOpen(true)} />
+      <LandingFloatingAssistant />
     </div>
   );
 };

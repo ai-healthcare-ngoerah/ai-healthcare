@@ -262,7 +262,6 @@
     "greeting": "Ask about clinical AI modules, BPJS verification, WhatsApp automation, or our 1-month free trial.",
     "inputPlaceholder": "Ask about USADA AI...",
     "sendAria": "Send message",
-    "demoCta": "Book Free Clinic Demo",
     "loading": "Checking answer...",
     "fallbackNotice": "Local quick reply (AI server connection interrupted).",
     "retryAction": "Retry"
