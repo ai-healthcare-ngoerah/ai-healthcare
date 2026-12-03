@@ -111,6 +111,7 @@
     "fabLabel": "Analisis AI",
     "fabAria": "Analisis dasbor dengan AI",
     "drawerTitle": "Ringkasan Analisis AI",
+    "greeting": "Halo! Data dasbor mana yang ingin Anda analisis?",
     "closeAria": "Tutup panel analisis AI",
     "refreshAria": "Analisis ulang dasbor",
     "loading": "Menganalisis metrik dasbor...",

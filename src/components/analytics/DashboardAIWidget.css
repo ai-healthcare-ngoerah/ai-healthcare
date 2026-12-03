@@ -35,7 +35,8 @@
   z-index: 999;
   width: 410px;
   max-width: calc(100vw - 2rem);
-  max-height: 76vh;
+  height: min(560px, calc(100vh - 7.25rem));
+  max-height: calc(100vh - 7.25rem);
   background: #ffffff;
   border: none;
   border-radius: 16px;
@@ -115,6 +116,8 @@
 }
 
 .da-ai-drawer-body {
+  flex: 1;
+  min-height: 0;
   padding: 1.15rem 1.25rem;
   overflow-y: auto;
   display: flex;
@@ -320,6 +323,7 @@
     bottom: 4.75rem;
     width: auto;
     max-width: none;
-    max-height: 75vh;
+    height: min(520px, 76vh);
+    max-height: 76vh;
   }
 }

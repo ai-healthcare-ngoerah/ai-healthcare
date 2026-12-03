@@ -259,7 +259,7 @@
     "fabAria": "Open USADA AI Assistant",
     "closeAria": "Close USADA AI Assistant",
     "title": "USADA AI Assistant",
-    "greeting": "Ask about clinical AI modules, BPJS verification, WhatsApp automation, or our 1-month free trial.",
+    "greeting": "Hi! What can I help you with on USADA AI?",
     "inputPlaceholder": "Ask about USADA AI...",
     "sendAria": "Send message",
     "loading": "Checking answer...",

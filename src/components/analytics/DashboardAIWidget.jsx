@@ -21,7 +21,6 @@ const DashboardAIWidget = ({
   const msgCounterRef = useRef(0);
   const bodyEndRef = useRef(null);
   const messagesRef = useRef(messages);
-  const prevLangRef = useRef(i18n.language);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -270,21 +269,6 @@ const DashboardAIWidget = ({
   }, [i18n.language, timeframe, metrics, billingForecast, patientsForecast, buildLocalFallback]);
 
   useEffect(() => {
-    if (isOpen && messagesRef.current.length === 0) {
-      runAnalysis('', { resetThread: true });
-    }
-  }, [isOpen, runAnalysis]);
-
-  useEffect(() => {
-    if (prevLangRef.current !== i18n.language) {
-      prevLangRef.current = i18n.language;
-      if (isOpen && messagesRef.current.length <= 1 && !messagesRef.current.some((m) => m.role === 'user')) {
-        runAnalysis('', { resetThread: true });
-      }
-    }
-  }, [i18n.language, isOpen, runAnalysis]);
-
-  useEffect(() => {
     if (isOpen && bodyEndRef.current) {
       bodyEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
@@ -348,47 +332,49 @@ const DashboardAIWidget = ({
           </div>
 
           <div className="da-ai-drawer-body">
-            {messages.length > 0 && (
-              <div className="da-ai-messages">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`da-ai-msg ${msg.role === 'user' ? 'da-ai-msg-user' : 'da-ai-msg-assistant'}`}
-                  >
-                    <p className="da-ai-msg-text">{msg.text}</p>
-
-                    {msg.role === 'assistant' && msg.highlights && msg.highlights.length > 0 && (
-                      <div className="da-ai-highlights">
-                        <span className="da-ai-highlights-label">
-                          {t('analytics.aiAnalyst.highlightsLabel')}
-                        </span>
-                        <ul className="da-ai-highlights-list">
-                          {msg.highlights.map((item, idx) => (
-                            <li key={idx}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {msg.role === 'assistant' && msg.isFallback && (
-                      <div className="da-ai-msg-meta">
-                        <span className="da-ai-fallback-note">
-                          {t('analytics.aiAnalyst.fallbackNotice')}
-                        </span>
-                        <button
-                          type="button"
-                          className="da-ai-retry-btn"
-                          onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
-                          disabled={loading}
-                        >
-                          {t('analytics.aiAnalyst.retryAction')}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
+            <div className="da-ai-messages">
+              <div className="da-ai-msg da-ai-msg-assistant">
+                <p className="da-ai-msg-text">{t('analytics.aiAnalyst.greeting')}</p>
               </div>
-            )}
+
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`da-ai-msg ${msg.role === 'user' ? 'da-ai-msg-user' : 'da-ai-msg-assistant'}`}
+                >
+                  <p className="da-ai-msg-text">{msg.text}</p>
+
+                  {msg.role === 'assistant' && msg.highlights && msg.highlights.length > 0 && (
+                    <div className="da-ai-highlights">
+                      <span className="da-ai-highlights-label">
+                        {t('analytics.aiAnalyst.highlightsLabel')}
+                      </span>
+                      <ul className="da-ai-highlights-list">
+                        {msg.highlights.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {msg.role === 'assistant' && msg.isFallback && (
+                    <div className="da-ai-msg-meta">
+                      <span className="da-ai-fallback-note">
+                        {t('analytics.aiAnalyst.fallbackNotice')}
+                      </span>
+                      <button
+                        type="button"
+                        className="da-ai-retry-btn"
+                        onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
+                        disabled={loading}
+                      >
+                        {t('analytics.aiAnalyst.retryAction')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
 
             {loading && (
               <div className="da-ai-loading" role="status" aria-live="polite">

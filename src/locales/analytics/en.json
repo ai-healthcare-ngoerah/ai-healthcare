@@ -111,6 +111,7 @@
     "fabLabel": "AI Analysis",
     "fabAria": "Analyze dashboard with AI",
     "drawerTitle": "Dashboard AI Summary",
+    "greeting": "Hi! Which dashboard data would you like to analyze?",
     "closeAria": "Close AI summary",
     "refreshAria": "Re-analyze dashboard",
     "loading": "Analyzing dashboard metrics...",
