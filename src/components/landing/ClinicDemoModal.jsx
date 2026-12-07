@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, CheckCircle, Check, MessageSquare, Send, Building2, User, Phone, Sparkles } from 'lucide-react';
+import { submitDemoRequest } from '../../services/api';
+import { useNotification } from '../../context/NotificationContext';
 
 const AI_SERVICES = [
   { id: 'scribe', labelKey: 'landing.modal.services.scribe', fallback: 'AI Medical Scribe (SOAP/CPPT)' },
@@ -12,6 +14,7 @@ const AI_SERVICES = [
 
 const ClinicDemoModal = ({ isOpen, onClose }) => {
   const { t } = useTranslation();
+  const { showToast } = useNotification();
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -47,18 +50,30 @@ const ClinicDemoModal = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (selectedServices.length === 0) {
       setServiceError(true);
       return;
     }
     setIsSubmitting(true);
-    // Simulate submission delay
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await submitDemoRequest({
+        name: formData.name.trim(),
+        phone: formData.phone.trim(),
+        clinic: formData.clinic.trim(),
+        services: selectedServices,
+      });
       setIsSuccess(true);
-    }, 600);
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'Gagal Mengirim Permintaan',
+        message: err?.message || 'Terjadi kendala menghubungi server. Anda dapat langsung membuka WhatsApp.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
@@ -80,7 +95,7 @@ const ClinicDemoModal = ({ isOpen, onClose }) => {
   const waText = encodeURIComponent(
     `Halo Tim Usada Tech, saya ingin berkonsultasi mengenai implementasi produk USADA AI${clinicPart}.\nLayanan yang kami minati: ${selectedServiceNames || 'Layanan AI USADA'}.\nMohon informasi uji coba gratis dan jadwal konsultasinya.`
   );
-  const waUrl = `https://wa.me/6281234567890?text=${waText}`;
+  const waUrl = `https://wa.me/6285183071646?text=${waText}`;
 
   return (
     <div className="clinic-demo-modal-overlay" onClick={handleReset}>

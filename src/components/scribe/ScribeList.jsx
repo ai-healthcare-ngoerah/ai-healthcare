@@ -244,7 +244,11 @@ const ScribeList = () => {
       saveAs(blob, `SOAP_${(note.patient_name || 'pasien').replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.docx`);
     } catch (err) {
       console.error('Export docx error:', err);
-      alert('Gagal mengekspor dokumen Word.');
+      showToast({
+        type: 'error',
+        title: 'Gagal Ekspor',
+        message: 'Gagal mengekspor dokumen Word.'
+      });
     }
   };
 
@@ -278,7 +282,11 @@ const ScribeList = () => {
       saveAs(blob, `Laporan_SOAP_Massal_${new Date().toISOString().slice(0, 10)}.docx`);
     } catch (err) {
       console.error('Export batch docx error:', err);
-      alert('Gagal mengekspor dokumen Word massal.');
+      showToast({
+        type: 'error',
+        title: 'Gagal Ekspor',
+        message: 'Gagal mengekspor dokumen Word massal.'
+      });
     }
   };
 

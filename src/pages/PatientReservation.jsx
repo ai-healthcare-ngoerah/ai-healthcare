@@ -238,8 +238,11 @@ const PatientReservation = () => {
   const handleOpenScribe = (item) => {
     const params = new URLSearchParams();
     if (item.patient_id) params.set('patient_id', item.patient_id);
-    if (item.name) params.set('patient_name', item.name);
+    if (item.name || item.patient_name) params.set('patient_name', item.name || item.patient_name);
     if (item.medical_record_no) params.set('mrn', item.medical_record_no);
+    if (item.phone) params.set('phone', item.phone);
+    if (item.doctor_name) params.set('doctor_name', item.doctor_name);
+    if (item.poli_name || item.department) params.set('poli_name', item.poli_name || item.department);
     navigate(`/app/asisten-medis?${params.toString()}`);
   };
 

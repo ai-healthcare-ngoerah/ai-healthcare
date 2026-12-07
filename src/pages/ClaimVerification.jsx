@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { verifyClaim } from '../services/api';
+import { useNotification } from '../context/NotificationContext';
 import './ClaimVerification.css';
 
 const ClaimVerification = () => {
+  const { showToast } = useNotification();
   const [patientId, setPatientId] = useState('');
   const [icdCode, setIcdCode] = useState('');
   const [claimAmount, setClaimAmount] = useState('');
@@ -60,7 +62,11 @@ const ClaimVerification = () => {
       setStatus('Pending Audit');
     } catch (error) {
       console.error('Submission failed', error);
-      alert(`Error: ${error.message || 'Failed to submit claim'}`);
+      showToast({
+        type: 'error',
+        title: 'Gagal Mengirim Klaim',
+        message: error.message || 'Failed to submit claim'
+      });
     } finally {
       setTimeout(() => {
         setIsSubmitting(false);

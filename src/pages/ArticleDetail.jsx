@@ -29,7 +29,7 @@ const ArticleDetail = () => {
   const waText = encodeURIComponent(
     `Halo Tim Usada Tech, saya membaca artikel "${data ? data.title : ''}" dan ingin berkonsultasi mengenai implementasi USADA AI untuk klinik kami di Bali.`
   );
-  const waUrl = `https://wa.me/6281234567890?text=${waText}`;
+  const waUrl = `https://wa.me/6285183071646?text=${waText}`;
 
   if (!data) {
     return (

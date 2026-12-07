@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Upload, File, AlertCircle, CheckCircle2, XCircle, Loader2, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { checkDocumentClaim, getDocumentHistory, getDocumentHistoryById } from '../services/api';
+import { checkDocumentClaim, checkClaimText, getDocumentHistoryById } from '../services/api';
 import { useNotification } from '../context/NotificationContext';
 
 const DocumentChecking = () => {
@@ -92,6 +92,36 @@ const DocumentChecking = () => {
         type: 'success',
         title: t('claimBpjs.toast.analyzeSuccessTitle'),
         message: t('claimBpjs.toast.analyzeSuccessMsg'),
+      });
+    } catch (err) {
+      setError(err.message || t('claimBpjs.toast.defaultError'));
+      showToast({
+        type: 'error',
+        title: t('claimBpjs.toast.analyzeErrorTitle'),
+        message: err.message || t('claimBpjs.toast.analyzeErrorMsg'),
+      });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleUseSampleClaim = async () => {
+    setAnalyzing(true);
+    setError('');
+    setResult(null);
+    setFile(null);
+    sessionStorage.removeItem('documentCheckResult');
+
+    const sampleClaimText =
+      'Resume Medis Rawat Jalan JKN BPJS: Pasien Tn. R (54 thn), Poli Penyakit Dalam. Keluhan polidipsia, poliuria, kesemutan ujung jari kaki sejak 2 bulan. Tanda vital TD 135/85 mmHg, GDP 246 mg/dL, HbA1c 9.1%. Diagnosis utama: Diabetes Melitus Tipe 2 tanpa komplikasi (ICD-10 E11.9), diagnosis sekunder Hipertensi Esensial (I10). Terapi: Metformin 500 mg 2x1, Amlodipine 5 mg 1x1. Catatan kelengkapan: lembar hasil laboratorium HbA1c resmi dan tandatangan DPJP belum dilampirkan pada berkas klaim.';
+
+    try {
+      const response = await checkClaimText(sampleClaimText, 'rawat_jalan');
+      setResult(response);
+      showToast({
+        type: 'success',
+        title: t('claimBpjs.toast.analyzeSuccessTitle'),
+        message: 'Evaluasi sampel klaim BPJS berhasil dijalankan dengan AI dan basis pengetahuan PNPK.',
       });
     } catch (err) {
       setError(err.message || t('claimBpjs.toast.defaultError'));
@@ -206,16 +236,37 @@ const DocumentChecking = () => {
             </div>
           )}
 
-          <button type="submit" className="btn-primary" disabled={!file || analyzing} style={{ width: '100%', justifyContent: 'center', minHeight: '44px' }}>
-            {analyzing ? (
-              <>
-                <Loader2 className="animate-spin" size={18} />
-                {t('claimBpjs.page.analyzingBtn')}
-              </>
-            ) : (
-              t('claimBpjs.page.startBtn')
-            )}
-          </button>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+            <button type="submit" className="btn-primary" disabled={!file || analyzing} style={{ flex: '1 1 240px', justifyContent: 'center', minHeight: '44px' }}>
+              {analyzing ? (
+                <>
+                  <Loader2 className="animate-spin" size={18} />
+                  {t('claimBpjs.page.analyzingBtn')}
+                </>
+              ) : (
+                t('claimBpjs.page.startBtn')
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleUseSampleClaim}
+              disabled={analyzing}
+              style={{
+                flex: '0 1 auto',
+                minHeight: '44px',
+                padding: '0 1.15rem',
+                borderRadius: '10px',
+                border: '1px solid #a7f3d0',
+                backgroundColor: '#ecfdf5',
+                color: '#047857',
+                fontWeight: 600,
+                fontSize: '0.9rem',
+                cursor: analyzing ? 'not-allowed' : 'pointer',
+              }}
+            >
+              Gunakan Sampel Klaim
+            </button>
+          </div>
         </form>
       </div>
 

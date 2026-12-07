@@ -26,7 +26,7 @@ const ArticlesList = () => {
   const waText = encodeURIComponent(
     'Halo Tim Usada Tech, saya ingin berkonsultasi mengenai implementasi USADA AI untuk klinik kami di Bali.'
   );
-  const waUrl = `https://wa.me/6281234567890?text=${waText}`;
+  const waUrl = `https://wa.me/6285183071646?text=${waText}`;
 
   return (
     <div className="articles-list-page">

@@ -47,7 +47,7 @@ const AddKnowledge = () => {
         title: 'Berhasil Disimpan',
         message: 'Referensi pengetahuan baru berhasil ditambahkan.',
       });
-      navigate('/app/basis-pengetahuan');
+      navigate('/app/bpjs-claim/knowledge');
     } catch (error) {
       showToast({
         type: 'error',
@@ -76,7 +76,7 @@ const AddKnowledge = () => {
         title: 'Berhasil Diunggah',
         message: `${files.length} berkas dokumen pengetahuan berhasil diunggah.`,
       });
-      navigate('/app/basis-pengetahuan');
+      navigate('/app/bpjs-claim/knowledge');
     } catch (error) {
       showToast({
         type: 'error',
@@ -90,7 +90,7 @@ const AddKnowledge = () => {
   return (
     <div>
       <button 
-        onClick={() => navigate('/app/basis-pengetahuan')} 
+        onClick={() => navigate('/app/bpjs-claim/knowledge')} 
         style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginBottom: '1rem', padding: 0 }}
         className="hover-text-main"
       >

@@ -173,6 +173,13 @@ export const chatWithAiAgent = (
     body: { message, channel, phone, history, language }
   });
 
+export const submitDemoRequest = (payload) =>
+  apiFetch('/ai-agent/demo-request', {
+    method: 'POST',
+    auth: false,
+    body: payload,
+  });
+
 export const getWhatsappAiSummary = (timeframe = 'day', startDate = null, endDate = null) => {
   let url = `/ai-agent/summary?timeframe=${encodeURIComponent(timeframe)}`;
   if (startDate && endDate) {

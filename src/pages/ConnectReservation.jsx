@@ -387,11 +387,10 @@ const ConnectReservation = () => {
       setIsEditingSettings(false);
     } catch (err) {
       showToast({
-        type: 'success',
-        title: 'Pengaturan Disimpan Lokal',
-        message: 'Perubahan tersimpan pada profil kerja klinik Anda.'
+        type: 'error',
+        title: 'Gagal Menyimpan Pengaturan',
+        message: err?.response?.data?.detail || err?.message || 'Tidak dapat menyimpan pengaturan ke server. Periksa koneksi backend Anda.'
       });
-      setIsEditingSettings(false);
     } finally {
       setSaving(false);
     }
@@ -537,30 +536,21 @@ const ConnectReservation = () => {
       time: currentTime
     };
 
+    const cleanMessage = textToSend.trim();
+    const recentHistory = chatMessages.slice(-6).map((m) => ({
+      role: m.sender === 'bot' ? 'assistant' : 'user',
+      text: m.text,
+    }));
+
     setChatMessages((prev) => [...prev, patientMsg]);
     if (!customText) setSimulatorInputText('');
 
-    const lower = textToSend.toLowerCase();
-
-    // Check specific intent locally or hit AI backend
-    setTimeout(async () => {
-      let botReply = '';
-      if (lower.includes('umum') || lower.includes('daftar') || lower.includes('poli')) {
-        const ticketNum = 'A-' + Math.floor(10 + Math.random() * 89);
-        botReply = `✅ *Pendaftaran Berhasil Terverifikasi!*\n\n🏥 *Klinik*: ${clinicName}\n👤 *Poliklinik*: Poli Umum\n📅 *Jadwal*: Besok Pagi, 09:00 WITA\n🎫 *Nomor Antrean*: *${ticketNum}*\n\nSilakan datang 15 menit sebelum waktu periksa. Tunjukkan bukti ini ke loket penerimaan.`;
-      } else if (lower.includes('dokter') || lower.includes('jadwal')) {
-        botReply = `🩺 *Jadwal Praktek Dokter Spesialis Hari Ini:*\n\n1. dr. I Wayan Pratama, Sp.PD - Poli Penyakit Dalam: 08:30 - 14:00 WITA\n2. dr. Ni Made Dewi, Sp.A - Poli Anak: 09:00 - 15:30 WITA\n3. dr. Putu Arya, Sp.B - Poli Bedah: 13:00 - 18:00 WITA\n\nKetik nama dokter atau poli tujuan untuk mendaftar langsung.`;
-      } else if (lower.includes('kuota') || lower.includes('sisa')) {
-        botReply = `📊 *Status Kuota Antrean Saat Ini:*\n• Poli Umum: Sisa 12 kuota\n• Poli Anak: Sisa 5 kuota\n• Poli Gigi: Sisa 8 kuota\n\nLayanan reservasi mandiri masih dibuka.`;
-      } else {
-        try {
-          const res = await chatWithAiAgent(textToSend.trim(), simulatorChannel, cleanPhone);
-          botReply = res?.response || `Terima kasih! Pesan Anda telah diterima oleh sistem pendaftaran mandiri ${clinicName}.`;
-        } catch {
-          botReply = `Halo! Pesan Anda telah diterima oleh asisten reservasi ${clinicName}. Silakan sebutkan poliklinik dan tanggal untuk reservasi nomor antrean.`;
-        }
-      }
-
+    try {
+      const res = await chatWithAiAgent(cleanMessage, simulatorChannel, cleanPhone, recentHistory);
+      const botReply =
+        res?.reply ||
+        res?.response ||
+        `Terima kasih! Pesan Anda telah diterima oleh asisten layanan ${clinicName}.`;
       setChatMessages((prev) => [
         ...prev,
         {
@@ -569,7 +559,16 @@ const ConnectReservation = () => {
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WITA'
         }
       ]);
-    }, 600);
+    } catch (err) {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          sender: 'bot',
+          text: `Maaf, asisten AI ${clinicName} sedang mengalami gangguan koneksi (${err?.message || 'timeout'}). Silakan coba kirim ulang pesan Anda.`,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' WITA'
+        }
+      ]);
+    }
   };
 
   // Filtered Message Logs

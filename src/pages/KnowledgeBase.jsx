@@ -176,7 +176,7 @@ const KnowledgeBase = () => {
           <button
             className="btn-primary"
             style={{ padding: '0.75rem 1.5rem', fontWeight: 500 }}
-            onClick={() => navigate('/app/basis-pengetahuan/tambah')}
+            onClick={() => navigate('/app/bpjs-claim/knowledge/tambah')}
           >
             Tambah Pengetahuan
           </button>

@@ -174,6 +174,17 @@ const RealtimeAudioModal = ({ isOpen, onClose, onFinishRecording, isProcessing }
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
+  const SAMPLE_CLINICAL_TRANSCRIPT =
+    'Pasien laki-laki 48 tahun datang dengan keluhan pusing berputar dan tengkuk terasa berat sejak 3 hari terakhir. Riwayat hipertensi tidak rutin kontrol dan cepat lelah. Pemeriksaan fisik: kesadaran compos mentis, tekanan darah 155/95 mmHg, nadi 88 kali per menit, suhu 36,7 derajat Celsius, saturasi oksigen 98 persen. Asesmen hipertensi esensial dan vertigo ringan. Terapi amlodipine 5 mg sekali sehari, betahistine 6 mg bila pusing, edukasi kurangi garam dan kontrol ulang 7 hari lagi.';
+
+  const handleUseSampleTranscript = () => {
+    stopAllMedia();
+    if (mediaRecorderRef.current?.stream) {
+      mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
+    }
+    onFinishRecording(null, SAMPLE_CLINICAL_TRANSCRIPT);
+  };
+
   const renderHighlightedWords = () => {
     if (!liveText) {
       return (
@@ -300,14 +311,36 @@ const RealtimeAudioModal = ({ isOpen, onClose, onFinishRecording, isProcessing }
                 padding: '1rem',
                 borderRadius: 'var(--radius-md)',
                 display: 'flex',
-                alignItems: 'center',
+                flexDirection: 'column',
                 gap: '0.75rem',
                 marginBottom: '1.5rem',
                 textAlign: 'left'
               }}
             >
-              <AlertCircle size={20} />
-              <span>{error}</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <AlertCircle size={20} style={{ flexShrink: 0 }} />
+                <span>{error}</span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={handleUseSampleTranscript}
+                  disabled={isProcessing}
+                  style={{
+                    backgroundColor: '#ffffff',
+                    color: '#047857',
+                    border: '1px solid #a7f3d0',
+                    padding: '0.5rem 0.9rem',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 600,
+                    fontSize: '0.84rem',
+                    cursor: isProcessing ? 'not-allowed' : 'pointer',
+                    minHeight: '38px'
+                  }}
+                >
+                  Muat Sampel Konsultasi Klinis (Tanpa Mikrofon)
+                </button>
+              </div>
             </div>
           ) : (
             <>
@@ -387,9 +420,28 @@ const RealtimeAudioModal = ({ isOpen, onClose, onFinishRecording, isProcessing }
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
+            flexWrap: 'wrap',
             gap: '0.75rem'
           }}
         >
+          <button
+            type="button"
+            onClick={handleUseSampleTranscript}
+            disabled={isProcessing}
+            style={{
+              backgroundColor: '#ecfdf5',
+              color: '#047857',
+              border: '1px solid #a7f3d0',
+              padding: '0.6rem 1rem',
+              borderRadius: 'var(--radius-md)',
+              fontWeight: 600,
+              fontSize: '0.85rem',
+              cursor: isProcessing ? 'not-allowed' : 'pointer',
+              marginRight: 'auto'
+            }}
+          >
+            Muat Sampel Konsultasi
+          </button>
           <button
             onClick={handleCancel}
             disabled={isProcessing}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { saveScribeNote, analyzeClinicalScribe, finalizeConsultation, getTodayQueue } from '../../services/scribeService';
 import { useNotification } from '../../context/NotificationContext';
+import { useAuth } from '../../context/AuthContext';
 import PatientSearchDropdown from './PatientSearchDropdown';
 import useScribeDraft from '../../hooks/useScribeDraft';
 
@@ -22,6 +23,7 @@ const SoapFormView = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { showToast, confirmAction } = useNotification();
+  const { user } = useAuth();
   const [transcription, setTranscription] = useState(initialTranscription || '');
   const [copied, setCopied] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -233,8 +235,8 @@ const SoapFormView = ({
         },
         raw_text: soapNote,
         transcription: transcription,
-        doctor_name: 'dr. Umum',
-        poli_name: 'Poli Umum'
+        doctor_name: initialPatient?.doctorName || user?.name || 'dr. Umum',
+        poli_name: initialPatient?.poliName || 'Poli Umum'
       };
 
       const res = await finalizeConsultation(payload);
@@ -366,8 +368,8 @@ const SoapFormView = ({
       const blob = await buildSoapDocxBlob({
         patientName: patientName.trim() || 'Pasien Umum',
         medicalRecordNo: medicalRecordNo || '-',
-        doctorName: 'dr. Umum',
-        poliName: 'Poli Umum',
+        doctorName: initialPatient?.doctorName || user?.name || 'dr. Umum',
+        poliName: initialPatient?.poliName || 'Poli Umum',
         soap: {
           subjective: sText,
           objective: oText,
@@ -386,7 +388,11 @@ const SoapFormView = ({
       saveAs(blob, `Rekam_Medis_SOAP_${fileSuffix}${new Date().toISOString().slice(0, 10)}.docx`);
     } catch (err) {
       console.error('Export docx error:', err);
-      alert('Gagal mengekspor ke file Word.');
+      showToast({
+        type: 'error',
+        title: 'Gagal Ekspor',
+        message: 'Gagal mengekspor ke file Word.'
+      });
     }
   };
 
