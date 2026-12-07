@@ -35,18 +35,6 @@ const QueueLookupModal = ({
     ? 'Masukkan Nomor Rekam Medis (No. RM) untuk melihat status admisi bangsal dan QR Pass pasien.'
     : 'Masukkan Nomor Rekam Medis (No. RM) untuk melihat nomor antrean poliklinik dan QR Pass Kiosk.';
 
-  const quickSamples = isInpatient 
-    ? [
-        { label: 'Ni Made Sukartini', rm: 'RM-RI002' },
-        { label: 'Kadek Bayu Pratama', rm: 'RM-RI003' },
-        { label: 'Bed RI-01', rm: 'RI-01' }
-      ]
-    : [
-        { label: 'RM-0E0649 (Poli Gigi)', rm: 'RM-0E0649' },
-        { label: 'Antrean A-01', rm: 'A-01' },
-        { label: 'Antrean A-02', rm: 'A-02' }
-      ];
-
   // Auto focus input when modal opens
   useEffect(() => {
     if (isOpen) {
@@ -374,50 +362,6 @@ const QueueLookupModal = ({
                 </div>
               </div>
             )}
-
-            {/* Quick Demo Samples */}
-            <div style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '12px',
-              padding: '0.85rem 1rem',
-              marginBottom: '1.25rem'
-            }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '0.5rem' }}>
-                Contoh Cepat (Klik untuk Coba Langsung):
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                {quickSamples.map((sample, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setSearchQuery(sample.rm);
-                      handleSearch(sample.rm);
-                    }}
-                    style={{
-                      background: '#ffffff',
-                      border: '1px solid #cbd5e1',
-                      borderRadius: '6px',
-                      padding: '0.35rem 0.65rem',
-                      fontSize: '0.78rem',
-                      color: '#334155',
-                      fontWeight: 500,
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.35rem',
-                      transition: 'all 0.15s ease'
-                    }}
-                    onMouseOver={(e) => { e.currentTarget.style.borderColor = themeColor; e.currentTarget.style.color = themeColor; }}
-                    onMouseOut={(e) => { e.currentTarget.style.borderColor = '#cbd5e1'; e.currentTarget.style.color = '#334155'; }}
-                  >
-                    <span style={{ fontWeight: 700, color: themeColor }}>{sample.rm}</span>
-                    <span style={{ color: '#94a3b8' }}>• {sample.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
 
             {/* Bottom Links */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'center', paddingTop: '0.5rem', borderTop: '1px solid #f1f5f9' }}>
