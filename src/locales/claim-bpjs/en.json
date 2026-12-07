@@ -28,6 +28,12 @@
     "incomplete": "Incompleteness & Mismatch Detected",
     "suggestion": "Operational Improvement Suggestions",
     "rag": "Rule Reference Source (RAG)",
+    "categories": {
+      "analisa_aturan_bak": "BAK Agreement Analysis",
+      "analisa_aturan_klinis": "Clinical Rules Analysis",
+      "analisa_permenkes": "Ministry of Health Regulation (Permenkes)",
+      "analisa_aturan_coding_medis": "Medical Coding Rules Analysis"
+    },
     "analyzingMsg": "System is reading document and evaluating claims based on BPJS rules...",
     "emptyMsg": "AI analysis results will appear here after the document is processed."
   },

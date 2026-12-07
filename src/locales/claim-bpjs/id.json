@@ -28,6 +28,12 @@
     "incomplete": "Deteksi Kelengkapan Dokumen",
     "suggestion": "Saran Perbaikan Operasional",
     "rag": "Sumber Referensi Aturan (RAG)",
+    "categories": {
+      "analisa_aturan_bak": "Analisa Aturan BAK",
+      "analisa_aturan_klinis": "Analisa Aturan Klinis",
+      "analisa_permenkes": "Analisa Permenkes",
+      "analisa_aturan_coding_medis": "Analisa Aturan Coding Medis"
+    },
     "analyzingMsg": "Sistem sedang mengecek kelengkapan dokumen dan mengevaluasi klaim berdasarkan aturan BPJS...",
     "emptyMsg": "Hasil analisis AI akan muncul di sini setelah dokumen diproses."
   },

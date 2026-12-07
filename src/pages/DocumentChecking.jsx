@@ -70,6 +70,44 @@ const DocumentChecking = () => {
     return out;
   };
 
+  const CATEGORY_LABELS = [
+    { key: 'analisa_aturan_bak', label: t('claimBpjs.result.categories.analisa_aturan_bak', 'Analisa Aturan BAK') },
+    { key: 'analisa_aturan_klinis', label: t('claimBpjs.result.categories.analisa_aturan_klinis', 'Analisa Aturan Klinis') },
+    { key: 'analisa_permenkes', label: t('claimBpjs.result.categories.analisa_permenkes', 'Analisa Permenkes') },
+    { key: 'analisa_aturan_coding_medis', label: t('claimBpjs.result.categories.analisa_aturan_coding_medis', 'Analisa Aturan Coding Medis') },
+  ];
+
+  const extractCategoryGroups = (rawVal, legacyFallback = null) => {
+    if (rawVal && typeof rawVal === 'object' && !Array.isArray(rawVal)) {
+      return CATEGORY_LABELS.map(({ key, label }) => ({
+        key,
+        label,
+        items: ensureArray(rawVal[key]),
+      })).filter((g) => g.items.length > 0);
+    }
+    const flat = ensureArray(rawVal ?? legacyFallback);
+    return flat.length > 0 ? [{ key: 'general', label: null, items: flat }] : [];
+  };
+
+  const renderCategoryBlocks = (groups, listColor) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+      {groups.map((group) => (
+        <div key={group.key}>
+          {group.label && (
+            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: listColor, marginBottom: '0.25rem' }}>
+              {group.label}
+            </div>
+          )}
+          <ul style={{ paddingLeft: '1.25rem', color: listColor, fontSize: '0.875rem', lineHeight: '1.6', margin: 0 }}>
+            {group.items.map((item, idx) => (
+              <li key={idx} style={{ marginBottom: '0.3rem' }}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+
   const handleUpload = async (e) => {
     e.preventDefault();
     if (!file) return;
@@ -228,80 +266,86 @@ const DocumentChecking = () => {
         )}
 
         {result ? (
-          <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-            {ensureCompleteItems(result.evaluation?.Complete).length > 0 && (
-              <div style={{ borderLeft: '3px solid #047857', paddingLeft: '1rem' }}>
-                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#047857', margin: '0 0 0.65rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <CheckCircle2 size={18} aria-hidden="true" /> {t('claimBpjs.result.complete')}
-                </h4>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-                    gap: '0.65rem',
-                  }}
-                >
-                  {ensureCompleteItems(result.evaluation.Complete).map((item, idx) => (
+          (() => {
+            const evalData = result.evaluation || {};
+            const completeItems = ensureCompleteItems(evalData.complete ?? evalData.Complete);
+            const incompleteGroups = extractCategoryGroups(evalData.incomplete, evalData.Incomplete);
+            const suggestionGroups = extractCategoryGroups(evalData.improvement_suggestions, evalData.Suggestion);
+            const referenceItems = ensureArray(
+              evalData.sumber_referensi ?? evalData.Sumber_Referensi ?? result.sumber_referensi
+            );
+
+            return (
+              <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                {completeItems.length > 0 && (
+                  <div style={{ borderLeft: '3px solid #047857', paddingLeft: '1rem' }}>
+                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#047857', margin: '0 0 0.65rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <CheckCircle2 size={18} aria-hidden="true" /> {t('claimBpjs.result.complete')}
+                    </h4>
                     <div
-                      key={idx}
                       style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.55rem',
-                        padding: '0.65rem 0.85rem',
-                        backgroundColor: '#ecfdf5',
-                        border: '1px solid #bbf7d0',
-                        borderRadius: '8px',
-                        color: '#065f46',
-                        fontSize: '0.875rem',
-                        fontWeight: 600,
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
+                        gap: '0.65rem',
                       }}
                     >
-                      <CheckCircle2 size={16} color="#047857" style={{ flexShrink: 0 }} aria-hidden="true" />
-                      <span>{item}</span>
+                      {completeItems.map((item, idx) => (
+                        <div
+                          key={idx}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.55rem',
+                            padding: '0.65rem 0.85rem',
+                            backgroundColor: '#ecfdf5',
+                            border: '1px solid #bbf7d0',
+                            borderRadius: '8px',
+                            color: '#065f46',
+                            fontSize: '0.875rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <CheckCircle2 size={16} color="#047857" style={{ flexShrink: 0 }} aria-hidden="true" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
+                  </div>
+                )}
 
-            {ensureArray(result.evaluation?.Incomplete).length > 0 && (
-              <div style={{ backgroundColor: '#fef2f2', borderLeft: '3px solid #dc2626', padding: '1rem 1.15rem', borderRadius: '8px' }}>
-                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#b91c1c', margin: '0 0 0.55rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <XCircle size={18} /> {t('claimBpjs.result.incomplete')}
-                </h4>
-                <ul style={{ paddingLeft: '1.25rem', color: '#7f1d1d', fontSize: '0.875rem', lineHeight: '1.6', margin: 0 }}>
-                  {ensureArray(result.evaluation.Incomplete).map((item, idx) => (
-                    <li key={idx} style={{ marginBottom: '0.35rem' }}>{item}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
+                {incompleteGroups.length > 0 && (
+                  <div style={{ backgroundColor: '#fef2f2', borderLeft: '3px solid #dc2626', padding: '1rem 1.15rem', borderRadius: '8px' }}>
+                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#b91c1c', margin: '0 0 0.65rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <XCircle size={18} aria-hidden="true" /> {t('claimBpjs.result.incomplete')}
+                    </h4>
+                    {renderCategoryBlocks(incompleteGroups, '#7f1d1d')}
+                  </div>
+                )}
 
-            {result.evaluation?.Suggestion && (
-              <div style={{ backgroundColor: '#fffbeb', borderLeft: '3px solid #d97706', padding: '1rem 1.15rem', borderRadius: '8px' }}>
-                <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#b45309', margin: '0 0 0.5rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <AlertCircle size={18} /> {t('claimBpjs.result.suggestion')}
-                </h4>
-                <p style={{ color: '#78350f', fontSize: '0.875rem', lineHeight: '1.6', margin: 0 }}>
-                  {result.evaluation.Suggestion}
-                </p>
-              </div>
-            )}
+                {suggestionGroups.length > 0 && (
+                  <div style={{ backgroundColor: '#fffbeb', borderLeft: '3px solid #d97706', padding: '1rem 1.15rem', borderRadius: '8px' }}>
+                    <h4 style={{ fontSize: '0.98rem', fontWeight: 700, color: '#b45309', margin: '0 0 0.65rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <AlertCircle size={18} aria-hidden="true" /> {t('claimBpjs.result.suggestion')}
+                    </h4>
+                    {renderCategoryBlocks(suggestionGroups, '#78350f')}
+                  </div>
+                )}
 
-            {ensureArray(result.evaluation?.Sumber_Referensi).length > 0 && (
-              <div style={{ backgroundColor: '#f0fdf4', borderLeft: '3px solid #16a34a', padding: '0.9rem 1.15rem', borderRadius: '8px' }}>
-                <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#166534', margin: '0 0 0.45rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <CheckCircle2 size={16} /> {t('claimBpjs.result.rag')}
-                </h4>
-                <ul style={{ paddingLeft: '1.25rem', color: '#14532d', fontSize: '0.78rem', lineHeight: '1.6', margin: 0 }}>
-                  {ensureArray(result.evaluation.Sumber_Referensi).map((item, idx) => (
-                    <li key={idx}>{item}</li>
-                  ))}
-                </ul>
+                {referenceItems.length > 0 && (
+                  <div style={{ backgroundColor: '#f0fdf4', borderLeft: '3px solid #16a34a', padding: '0.9rem 1.15rem', borderRadius: '8px' }}>
+                    <h4 style={{ fontSize: '0.875rem', fontWeight: 700, color: '#166534', margin: '0 0 0.45rem 0', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <CheckCircle2 size={16} aria-hidden="true" /> {t('claimBpjs.result.rag')}
+                    </h4>
+                    <ul style={{ paddingLeft: '1.25rem', color: '#14532d', fontSize: '0.78rem', lineHeight: '1.6', margin: 0 }}>
+                      {referenceItems.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+            );
+          })()
         ) : !error && (
           <p style={{ color: 'var(--text-muted)', textAlign: 'center', margin: 0, fontSize: '0.88rem' }}>
             {analyzing ? t('claimBpjs.result.analyzingMsg') : t('claimBpjs.result.emptyMsg')}
