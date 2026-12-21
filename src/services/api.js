@@ -316,8 +316,27 @@ export const getForecastAnalytics = (timeframe = '1D', metric = 'billing') => {
   return apiFetch(`/v1/analytics/forecast?${params.toString()}`);
 };
 
+export const getSimrsCharts = (timeframe = '7d', startDate, endDate) => {
+  const params = new URLSearchParams({ timeframe });
+  if (startDate) params.append('start_date', startDate);
+  if (endDate) params.append('end_date', endDate);
+  return apiFetch(`/v1/analytics/simrs-charts?${params.toString()}`);
+};
+
 export const analyzeDashboardWithAI = (payload) =>
   apiFetch('/v1/analytics/ai-analyze', { method: 'POST', body: payload });
+
+export const getDashboardAIHistory = () =>
+  apiFetch('/v1/analytics/ai-history');
+
+export const clearDashboardAIHistory = () =>
+  apiFetch('/v1/analytics/ai-history', { method: 'DELETE' });
+
+export const confirmDashboardAIAction = (actionId) =>
+  apiFetch(`/v1/analytics/ai-actions/${encodeURIComponent(actionId)}/confirm`, { method: 'POST' });
+
+export const cancelDashboardAIAction = (actionId) =>
+  apiFetch(`/v1/analytics/ai-actions/${encodeURIComponent(actionId)}/cancel`, { method: 'POST' });
 
 // Finance health, reconciliation, and margin intelligence
 export const getFinanceOverview = () => apiFetch('/finance/overview');
@@ -377,6 +396,17 @@ export const resolveEscalationTicket = (ticketId, resolutionNotes) =>
 
 export const sendChatbotFeedback = (payload) =>
   apiFetch('/chatbot/feedback', { method: 'POST', body: payload });
+
+// Public articles & SEO content (DB-backed)
+export const getPublicArticles = (locale = 'id', limit = 20) =>
+  apiFetch(`/v1/articles?locale=${encodeURIComponent(locale)}&limit=${encodeURIComponent(limit)}`, {
+    auth: false,
+  });
+
+export const getPublicArticleBySlug = (slug, locale = 'id') =>
+  apiFetch(`/v1/articles/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`, {
+    auth: false,
+  });
 
 
 

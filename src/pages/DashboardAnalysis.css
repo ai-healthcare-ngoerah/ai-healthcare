@@ -110,7 +110,7 @@
 .da-tab-btn {
   border-radius: 8px;
   padding: 0.5rem 1.05rem;
-  min-height: 38px;
+  min-height: 44px;
   font-size: 0.825rem;
   font-weight: 600;
   border: none;
@@ -149,20 +149,28 @@
 .da-custom-date-box label {
   font-size: 0.72rem;
   font-weight: 600;
-  color: #64748b;
+  color: #475569;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .da-custom-date-box input[type="date"] {
-  border: none;
-  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
   font-size: 0.825rem;
   font-weight: 600;
   color: #0f172a;
-  outline: none;
-  padding: 0.15rem 0.25rem;
+  padding: 0.25rem 0.45rem;
+  min-height: 36px;
   cursor: pointer;
+}
+
+.da-refresh-btn:focus-visible,
+.da-tab-btn:focus-visible,
+.da-custom-date-box input[type="date"]:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
 }
 
 /* Integrated KPI Strip */
@@ -398,7 +406,7 @@
   gap: 0.45rem;
   font-size: 0.74rem;
   font-weight: 600;
-  color: #64748b;
+  color: #475569;
   margin-bottom: 0.3rem;
 }
 
@@ -418,7 +426,7 @@
 
 .da-payer-legend-sub {
   font-size: 0.72rem;
-  color: #64748b;
+  color: #475569;
   margin-top: 0.15rem;
 }
 
@@ -501,7 +509,7 @@
 
 .da-demo-sub {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #475569;
 }
 
 /* Integrated Department Performance Table */
@@ -594,7 +602,26 @@
   }
 }
 
+@media (max-width: 840px) {
+  .da-payer-legend-grid,
+  .da-demo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .da-payer-legend-item + .da-payer-legend-item,
+  .da-demo-item + .da-demo-item {
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.85rem;
+  }
+}
+
 @media (max-width: 640px) {
+  .da-wrapper {
+    padding-bottom: 6rem;
+  }
+
   .da-sheet {
     border-radius: 12px;
   }
@@ -625,32 +652,20 @@
 
   .da-pill-tabs {
     width: 100%;
-    overflow-x: auto;
+    flex-wrap: wrap;
   }
 
   .da-tab-btn {
-    flex: 1;
+    flex: 1 1 calc(50% - 4px);
     justify-content: center;
     padding: 0.5rem 0.65rem;
-    font-size: 0.775rem;
+    font-size: 0.78rem;
   }
 
   .da-custom-date-box {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
     box-sizing: border-box;
-  }
-
-  .da-payer-legend-grid,
-  .da-demo-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .da-payer-legend-item + .da-payer-legend-item,
-  .da-demo-item + .da-demo-item {
-    padding-left: 0;
-    border-left: none;
-    border-top: 1px solid #f1f5f9;
-    padding-top: 0.85rem;
   }
 }

@@ -1,0 +1,32 @@
+# USADA AI | SIMANIS
+
+> USADA AI by Usada Tech operates within SIMANIS (Smart Integrated Medical AI Network & Information System). The platform automates outpatient clinical documentation, WhatsApp patient booking, BPJS claim verification, hospital billing reconciliation, and clinical literature lookup for clinics and hospitals in Indonesia.
+
+## Core Modules
+
+- AI Rekam Medis (Medical Scribe): Converts doctor-patient consultation audio into structured SOAP (CPPT) notes with ICD-10 diagnosis and ICD-9-CM procedure suggestions. Clinicians review and approve every draft before saving.
+- AI Chatbot & WhatsApp Reminder: Provides 24/7 outpatient WhatsApp registration, initial symptom intake, live web queue booking (/booking), and automated follow-up reminders.
+- AI BPJS: Checks BPJS Kesehatan and casemix claim bundles before submission to flag missing documents, coding mismatches, and INA-CBG consistency issues.
+- AI Finance Health: Reconciles INA-CBGs package tariffs against actual clinic or hospital costs and tracks procedure margins and operational expenses.
+- AI for Healthcare Research: Helps doctors search PubMed literature, compare clinical cases, and organize medical references.
+
+## Compliance & Deployment
+
+- Supports local on-premise AI deployment or Cloud API gateway options depending on package tier.
+- Built for Indonesian electronic medical record workflows under Ministry of Health Regulation (PMK) No. 24 of 2022 and SATUSEHAT interoperability readiness.
+- Enforces role-based access control and activity audit logs.
+
+## Public Pages & Machine-Readable Files
+
+- Home: https://usadaai.vercel.app/
+- SIMANIS (SIMRS): https://simanis.my.id/
+- Articles Directory: https://usadaai.vercel.app/artikel
+- Pricing Specification: https://usadaai.vercel.app/pricing.md
+- Public Booking & Queue: https://usadaai.vercel.app/booking
+- XML Sitemap: https://usadaai.vercel.app/api/sitemap.xml
+- Public Articles JSON API (ID): https://usadaai.vercel.app/api/v1/articles?locale=id
+- Public Articles JSON API (EN): https://usadaai.vercel.app/api/v1/articles?locale=en
+
+## Notes on Planned Custom Domain
+
+The active deployment domain is currently https://usadaai.vercel.app. The planned custom domain is https://usada.ai.id.

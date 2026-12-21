@@ -1,7 +1,7 @@
 {
   "nav": {
     "brand": "USADA AI",
-    "brandSubtitle": "Sistem Otomasi Klinis oleh Usada Tech",
+    "brandSubtitle": "SIMANIS oleh Usada Tech",
     "solutions": "Solusi AI",
     "pricing": "Paket & Harga",
     "about": "Tentang Kami",
@@ -12,7 +12,7 @@
   "hero": {
     "badge": "⭐ Dipercaya oleh 15+ Rumah Sakit & Klinik",
     "title": "Otomasi Rekam Medis & Alur Pasien Klinik Bersama USADA AI",
-    "subtitle": "Platform USADA AI dikembangkan oleh Usada Tech: mentranskripsi percakapan dokter menjadi resume SOAP instan dan mengelola reservasi WhatsApp pasien langsung ke SIMRS lokal. Pangkas 2 jam ketik resume medis dokter, percepat antrean poli, aman di server lokal faskes Anda.",
+    "subtitle": "Platform USADA AI dalam ekosistem SIMANIS (Smart Integrated Medical AI Network & Information System) oleh Usada Tech menyusun draf resume SOAP dari percakapan dokter, mengelola reservasi WhatsApp ke SIMRS lokal, dan memeriksa kelengkapan klaim BPJS di server fasilitas kesehatan Anda.",
     "cta": "Coba Gratis",
     "consultation": "Konsultasi Gratis"
   },
@@ -29,7 +29,7 @@
   "solution": {
     "badge": "Layanan AI Healthcare",
     "title": "5 Modul Klinis Terpadu dalam Platform USADA AI",
-    "subtitle": "Direkayasa oleh Usada Tech untuk memangkas beban kerja dokter, mengoptimalkan casemix BPJS, dan menyehatkan keuangan faskes:",
+    "subtitle": "Lima modul dalam ekosistem SIMANIS oleh Usada Tech untuk membantu dokumentasi dokter, pendaftaran pasien, verifikasi casemix BPJS, rekonsiliasi keuangan, dan riset klinis:",
     "service1": {
       "tag": "Dokumentasi Klinis",
       "title": "1. AI Rekam Medis",
@@ -55,6 +55,11 @@
       "title": "5. AI for Healthcare Research (Khusus Dokter)",
       "desc": "Asisten riset klinis dokter untuk penelusuran literatur medis PubMed, analisis perbandingan studi kasus pasien, serta penyusunan referensi ilmiah."
     }
+  },
+  "simanisBanner": {
+    "title": "Coba SIMANIS, SIMRS Terintegrasi untuk RS & Klinik",
+    "desc": "Jalankan admisi, rekam medis elektronik, antrean poli, dan integrasi alur klinis dalam satu sistem yang siap terhubung dengan modul USADA AI.",
+    "cta": "Coba SIMANIS"
   },
   "pricing": {
     "badge": "Investasi & Langganan",
@@ -193,22 +198,7 @@
   "articles": {
     "title": "Wawasan & Panduan Digitalisasi Klinik",
     "readMore": "Selengkapnya",
-    "viewAll": "Lihat Semua Artikel (Selengkapnya)",
-    "article1": {
-      "tag": "Efisiensi Klinik",
-      "title": "Mengatasi Burnout Dokter Klinik: Otomasi CPPT Berbasis AI Medical Scribe di Rawat Jalan",
-      "desc": "Bagaimana transkripsi suara klinis otomatis membantu dokter menghemat 2 jam waktu pencatatan berkas setiap hari dan kembali fokus mendengarkan pasien."
-    },
-    "article2": {
-      "tag": "AI Healthcare",
-      "title": "Transformasi AI dalam Healthcare: Menjawab Tantangan Operasional Klinik Modern",
-      "desc": "Eksplorasi peran kecerdasan buatan medis dalam mengoptimalkan triase pasien, reservasi omnichannel WhatsApp, dan efisiensi alur poli klinik."
-    },
-    "article3": {
-      "tag": "Kepatuhan & Regulasi",
-      "title": "Kepatuhan PMK 24/2022 & Kedaulatan Data Rekam Medis Elektronik Berbasis Cloud AI",
-      "desc": "Standar kepatuhan Rekam Medis Elektronik (RME) di Indonesia, enkripsi data pasien AES-256, dan integrasi aman SatuSehat Kemenkes."
-    }
+    "viewAll": "Lihat Semua Artikel"
   },
   "articlesDirectory": {
     "badge": "Pusat Edukasi Medis",
@@ -253,13 +243,13 @@
     "close": "Tutup"
   },
   "footer": {
-    "copyright": "© 2026 Usada Tech. Seluruh hak cipta dilindungi. USADA AI adalah platform otomasi klinis dari Usada Tech."
+    "copyright": "© 2026 Usada Tech. Seluruh hak cipta dilindungi. USADA AI adalah bagian dari SIMANIS (Smart Integrated Medical AI Network & Information System)."
   },
   "floatingAssistant": {
     "fabAria": "Buka Asisten USADA AI",
     "closeAria": "Tutup Asisten USADA AI",
     "title": "Asisten USADA AI",
-    "greeting": "Halo! Ada yang bisa saya bantu seputar USADA AI?",
+    "greeting": "Ada yang bisa dibantu seputar USADA AI dan SIMANIS?",
     "inputPlaceholder": "Tanyakan tentang USADA AI...",
     "sendAria": "Kirim pertanyaan",
     "loading": "Menyiapkan jawaban...",

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp } from 'lucide-react';
 import './StockForecastLineChart.css';
@@ -153,8 +153,8 @@ const StockForecastLineChart = ({
 
   const isPositive = forecastData.change_value >= 0;
   const isForecastPositive = forecastData.after_hours_change >= 0;
-  const actualColor = isPositive ? '#047857' : '#e05a52';
-  const forecastColor = '#64748b';
+  const actualColor = isPositive ? '#047857' : '#b91c1c';
+  const forecastColor = '#475569';
   const unitLabel = metricKey === 'patients' ? t('analytics.charts.patientsUnit') : t('analytics.charts.billingUnit');
   const localeCode = i18n.language === 'id' ? 'id-ID' : 'en-US';
   const gradientId = `sfcActualGrad-${metricKey}`;
@@ -222,12 +222,29 @@ const StockForecastLineChart = ({
           viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
           className="sfc-svg"
           role="img"
+          tabIndex={0}
           aria-label={title}
           onMouseMove={(e) => handlePointerMove(e.clientX)}
+          onClick={(e) => handlePointerMove(e.clientX)}
+          onTouchStart={(e) => {
+            if (e.touches && e.touches[0]) handlePointerMove(e.touches[0].clientX);
+          }}
           onTouchMove={(e) => {
             if (e.touches && e.touches[0]) handlePointerMove(e.touches[0].clientX);
           }}
-          onTouchEnd={() => setHoverIndex(null)}
+          onKeyDown={(e) => {
+            const totalPts = chartGeometry.coords.length;
+            if (!totalPts) return;
+            if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              setHoverIndex((prev) => (prev === null ? 0 : Math.min(totalPts - 1, prev + 1)));
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              setHoverIndex((prev) => (prev === null ? totalPts - 1 : Math.max(0, prev - 1)));
+            } else if (e.key === 'Escape') {
+              setHoverIndex(null);
+            }
+          }}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

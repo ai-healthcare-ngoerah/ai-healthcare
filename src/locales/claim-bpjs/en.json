@@ -13,29 +13,35 @@
     "confirmBtn": "Yes, Delete Document"
   },
   "page": {
-    "title": "Document Checking (BPJS Claim)",
-    "subtitle": "Automatically verify hospital claim completeness against BPJS requirements using AI.",
-    "uploadTitle": "Upload Document",
-    "dropzoneTitle": "Click or drag file here",
-    "dropzoneDesc": "PDF only (Max. 100 pages)",
+    "title": "BPJS Claim Verification",
+    "subtitle": "Verify hospital claim files against BPJS Kesehatan rules and clinical requirements.",
+    "uploadTitle": "Upload Claim Document",
+    "dropzoneTitle": "Click or drop a PDF file here",
+    "dropzoneDragTitle": "Release to attach PDF file",
+    "dropzoneDesc": "PDF only, up to 100 pages.",
     "pdfError": "Only PDF files are supported at this time.",
-    "deleteBtn": "Delete",
-    "analyzingBtn": "Checking Claim Documents...",
-    "startBtn": "Start AI Check"
+    "deleteBtn": "Remove",
+    "analyzingBtn": "Verifying Claim File...",
+    "startBtn": "Start Verification",
+    "newCheckBtn": "Check Another File",
+    "backToHistory": "Verification History"
   },
   "result": {
-    "complete": "Document & Rules Match (Complete)",
-    "incomplete": "Incompleteness & Mismatch Detected",
-    "suggestion": "Operational Improvement Suggestions",
-    "rag": "Rule Reference Source (RAG)",
+    "sectionTitle": "Claim Audit Report",
+    "savedNotice": "Viewing saved verification record",
+    "complete": "Complete Documents & Criteria",
+    "incomplete": "Incomplete Items & Gaps",
+    "suggestion": "Recommended Actions",
+    "rag": "Regulatory Reference Sources",
     "categories": {
-      "analisa_aturan_bak": "BAK Agreement Analysis",
-      "analisa_aturan_klinis": "Clinical Rules Analysis",
-      "analisa_permenkes": "Ministry of Health Regulation (Permenkes)",
-      "analisa_aturan_coding_medis": "Medical Coding Rules Analysis"
+      "analisa_aturan_bak": "BAK Agreement Rules",
+      "analisa_aturan_klinis": "Clinical Rules",
+      "analisa_permenkes": "Permenkes Regulations",
+      "analisa_aturan_coding_medis": "Medical Coding Rules"
     },
-    "analyzingMsg": "System is reading document and evaluating claims based on BPJS rules...",
-    "emptyMsg": "AI analysis results will appear here after the document is processed."
+    "analyzingMsg": "Verifying claim completeness against BPJS Kesehatan regulations...",
+    "loadingHistoryMsg": "Loading saved verification record...",
+    "emptyMsg": "Upload a PDF claim file above to review document completeness and recommended actions."
   },
   "history": {
     "title": "Check History",

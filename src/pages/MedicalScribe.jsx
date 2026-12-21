@@ -146,37 +146,26 @@ const MedicalScribe = () => {
     setIsModalOpen(true);
   };
 
-  const handleFinishRecording = async (audioBlob, liveText) => {
+  const handleFinishRecording = async (audioBlob) => {
     setIsProcessing(true);
     setError(null);
 
     try {
-      if (audioBlob && audioBlob.size > 500) {
-        try {
-          // 1. Transcribe recorded audio via Whisper first without running SOAP mapping yet
-          const response = await transcribeAudioScribe(audioBlob, 'recording.webm', null);
-          setPendingTranscript(response.transcription || liveText || '');
-          setPendingLanguage(response.language || null);
-          setIsModalOpen(false);
-          setIsTranscriptModalOpen(true);
-          return;
-        } catch (uploadErr) {
-          console.warn('Audio upload/Whisper failed, falling back to liveText transcript:', uploadErr);
-        }
+      if (!audioBlob || !audioBlob.size) {
+        throw new Error(t('scribe.modal.transcriptionError'));
       }
-
-      // 2. Fallback: show Web Speech API liveText in transcript confirmation modal
-      if (liveText && liveText.trim().length > 0) {
-        setPendingTranscript(liveText.trim());
-        setPendingLanguage(null);
-        setIsModalOpen(false);
-        setIsTranscriptModalOpen(true);
-      } else {
-        throw new Error(t('scribe.modal.idleText', 'Rekaman audio kosong atau tidak dapat dikenali. Silakan coba lagi dan pastikan berbicara di dekat mikrofon.'));
+      const response = await transcribeAudioScribe(audioBlob, 'recording.webm', null);
+      if (typeof response.transcription !== 'string' || !response.transcription.trim()) {
+        throw new Error(t('scribe.modal.transcriptionError'));
       }
+      setPendingTranscript(response.transcription);
+      setPendingLanguage(response.language || null);
+      setIsModalOpen(false);
+      setIsTranscriptModalOpen(true);
     } catch (err) {
       console.error('Audio scribe error:', err);
-      setError(err.message || 'Terjadi kesalahan saat memproses transkripsi audio.');
+      setIsModalOpen(false);
+      setError(err.message || t('scribe.modal.transcriptionError'));
     } finally {
       setIsProcessing(false);
     }
@@ -562,6 +551,7 @@ const MedicalScribe = () => {
             onClose={() => setIsModalOpen(false)}
             onFinishRecording={handleFinishRecording}
             isProcessing={isProcessing}
+            enableLivePreview={false}
           />
 
           {/* Transcript Confirmation Modal before SOAP creation */}

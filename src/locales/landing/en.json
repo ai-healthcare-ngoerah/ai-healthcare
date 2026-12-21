@@ -1,7 +1,7 @@
 {
   "nav": {
     "brand": "USADA AI",
-    "brandSubtitle": "Clinical Automation Systems by Usada Tech",
+    "brandSubtitle": "SIMANIS by Usada Tech",
     "solutions": "AI Solutions",
     "pricing": "Pricing & Plans",
     "about": "About Us",
@@ -12,7 +12,7 @@
   "hero": {
     "badge": "⭐ Trusted by 15+ Hospitals & Clinics",
     "title": "Automate Clinical Records & Patient Flow with USADA AI",
-    "subtitle": "The USADA AI platform is engineered by Usada Tech: transcribing doctor consultations into instant SOAP notes and managing WhatsApp patient reservations directly into local SIMRS. Save 2 hours of doctor documentation daily, streamline clinic queues, and secure patient data locally on-premise.",
+    "subtitle": "Built by Usada Tech within SIMANIS (Smart Integrated Medical AI Network & Information System), USADA AI drafts SOAP notes from doctor-patient conversations, connects WhatsApp booking with local SIMRS, and checks BPJS claim completeness on your facility servers.",
     "cta": "Try for Free",
     "consultation": "Free Consultation"
   },
@@ -29,7 +29,7 @@
   "solution": {
     "badge": "AI Healthcare Services",
     "title": "5 Core Clinical Modules in the USADA AI Platform",
-    "subtitle": "Engineered by Usada Tech to reduce physician documentation time, accelerate BPJS claim validation, and secure patient data on local servers:",
+    "subtitle": "Five modules inside SIMANIS by Usada Tech supporting clinical documentation, outpatient booking, BPJS casemix checks, billing reconciliation, and medical literature lookup:",
     "service1": {
       "tag": "Clinical Documentation",
       "title": "1. AI Rekam Medis",
@@ -55,6 +55,11 @@
       "title": "5. AI for Healthcare Research (For Doctors)",
       "desc": "Clinical research assistant for doctors to search PubMed literature, compare patient case studies, and reference up-to-date scientific evidence."
     }
+  },
+  "simanisBanner": {
+    "title": "Try SIMANIS, Integrated SIMRS for Hospitals & Clinics",
+    "desc": "Run patient admission, electronic medical records, clinic queues, and clinical workflows in one system built to connect with USADA AI modules.",
+    "cta": "Try SIMANIS"
   },
   "pricing": {
     "badge": "Investment & Plans",
@@ -193,22 +198,7 @@
   "articles": {
     "title": "Clinic Digitalization Insights & Guides",
     "readMore": "Read More",
-    "viewAll": "View All Articles",
-    "article1": {
-      "tag": "Clinic Efficiency",
-      "title": "Overcoming Clinic Doctor Burnout: AI Medical Scribe Automation in Outpatient Care",
-      "desc": "How automated clinical voice transcription helps doctors save 2 hours of paperwork daily and refocus their energy entirely on patients."
-    },
-    "article2": {
-      "tag": "AI Healthcare",
-      "title": "AI Transformation in Healthcare: Solving Modern Clinic Operational Challenges",
-      "desc": "Exploring the vital role of medical artificial intelligence in optimizing patient triage, omnichannel WhatsApp reservations, and clinic workflow efficiency."
-    },
-    "article3": {
-      "tag": "Compliance & Regulation",
-      "title": "MoH Regulation No. 24/2022 Compliance & EMR Data Sovereignty in Cloud AI",
-      "desc": "Electronic Medical Record (EMR) compliance standards in Indonesia, AES-256 patient data encryption, and secure SatuSehat integration."
-    }
+    "viewAll": "View All Articles"
   },
   "articlesDirectory": {
     "badge": "Medical Education Hub",
@@ -253,13 +243,13 @@
     "close": "Close"
   },
   "footer": {
-    "copyright": "© 2026 Usada Tech. All rights reserved. USADA AI is a clinical automation platform engineered by Usada Tech."
+    "copyright": "© 2026 Usada Tech. All rights reserved. USADA AI is part of SIMANIS (Smart Integrated Medical AI Network & Information System)."
   },
   "floatingAssistant": {
     "fabAria": "Open USADA AI Assistant",
     "closeAria": "Close USADA AI Assistant",
     "title": "USADA AI Assistant",
-    "greeting": "Hi! What can I help you with on USADA AI?",
+    "greeting": "What would you like to know about USADA AI and SIMANIS?",
     "inputPlaceholder": "Ask about USADA AI...",
     "sendAria": "Send message",
     "loading": "Checking answer...",

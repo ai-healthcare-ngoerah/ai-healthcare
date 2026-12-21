@@ -13,29 +13,35 @@
     "confirmBtn": "Ya, Hapus Dokumen"
   },
   "page": {
-    "title": "Pengecekan Dokumen (Klaim BPJS)",
-    "subtitle": "Verifikasi kelengkapan klaim rumah sakit terhadap persyaratan BPJS secara otomatis menggunakan AI.",
-    "uploadTitle": "Unggah Dokumen",
-    "dropzoneTitle": "Klik atau seret file ke sini",
-    "dropzoneDesc": "Hanya PDF (Maks. 100 halaman)",
+    "title": "Pemeriksaan Klaim BPJS",
+    "subtitle": "Verifikasi kelengkapan berkas klaim rumah sakit terhadap ketentuan BPJS Kesehatan.",
+    "uploadTitle": "Unggah Berkas Klaim",
+    "dropzoneTitle": "Klik atau seret berkas PDF ke sini",
+    "dropzoneDragTitle": "Lepas berkas PDF untuk diunggah",
+    "dropzoneDesc": "Format PDF, maksimal 100 halaman.",
     "pdfError": "Hanya berkas PDF yang didukung saat ini.",
     "deleteBtn": "Hapus",
-    "analyzingBtn": "Memeriksa Dokumen Klaim...",
-    "startBtn": "Mulai Pengecekan AI"
+    "analyzingBtn": "Memeriksa Berkas Klaim...",
+    "startBtn": "Mulai Pemeriksaan",
+    "newCheckBtn": "Periksa Berkas Lain",
+    "backToHistory": "Riwayat Pemeriksaan"
   },
   "result": {
-    "complete": "Dokumen & Aturan Sesuai (Lengkap)",
-    "incomplete": "Deteksi Kelengkapan Dokumen",
-    "suggestion": "Saran Perbaikan Operasional",
-    "rag": "Sumber Referensi Aturan (RAG)",
+    "sectionTitle": "Hasil Pemeriksaan Klaim",
+    "savedNotice": "Menampilkan hasil pemeriksaan tersimpan",
+    "complete": "Dokumen & Kriteria Lengkap",
+    "incomplete": "Temuan Ketidaklengkapan",
+    "suggestion": "Saran Perbaikan",
+    "rag": "Sumber Referensi Regulasi",
     "categories": {
-      "analisa_aturan_bak": "Analisa Aturan BAK",
-      "analisa_aturan_klinis": "Analisa Aturan Klinis",
-      "analisa_permenkes": "Analisa Permenkes",
-      "analisa_aturan_coding_medis": "Analisa Aturan Coding Medis"
+      "analisa_aturan_bak": "Berita Acara Kesepakatan (BAK)",
+      "analisa_aturan_klinis": "Aturan Klinis",
+      "analisa_permenkes": "Peraturan Menteri Kesehatan",
+      "analisa_aturan_coding_medis": "Aturan Koding Medis"
     },
-    "analyzingMsg": "Sistem sedang mengecek kelengkapan dokumen dan mengevaluasi klaim berdasarkan aturan BPJS...",
-    "emptyMsg": "Hasil analisis AI akan muncul di sini setelah dokumen diproses."
+    "analyzingMsg": "Sedang memeriksa kelengkapan berkas terhadap aturan BPJS Kesehatan...",
+    "loadingHistoryMsg": "Memuat hasil pemeriksaan tersimpan...",
+    "emptyMsg": "Unggah berkas PDF klaim di atas untuk melihat rincian kelengkapan dokumen dan saran perbaikannya."
   },
   "history": {
     "title": "Riwayat Pengecekan",
