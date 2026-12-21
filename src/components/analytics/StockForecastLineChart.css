@@ -157,7 +157,7 @@
   background: transparent;
   padding: 0.45rem 0.75rem;
   min-width: 44px;
-  min-height: 40px;
+  min-height: 44px;
   font-size: 0.8rem;
   font-weight: 600;
   color: #475569;
@@ -165,6 +165,12 @@
   position: relative;
   border-radius: 8px;
   transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.sfc-tf-btn:focus-visible,
+.sfc-svg:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
 }
 
 .sfc-tf-btn:hover {

@@ -124,7 +124,7 @@
   align-items: center;
   gap: 0.35rem;
   font-size: 0.85rem;
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
 }
 
@@ -169,7 +169,7 @@
 
 .author-info span {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #475569;
 }
 
 /* Featured Banner */
@@ -373,11 +373,52 @@
 }
 
 /* Footer */
+.article-section-block + .article-section-block {
+  margin-top: 2rem;
+}
+
+.article-sources-box {
+  margin: 2rem 0;
+  padding: 1.25rem 1.5rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.article-sources-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.75rem 0;
+}
+
+.article-sources-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.article-sources-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #047857;
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.article-sources-list a:hover {
+  text-decoration: underline;
+}
+
 .article-footer {
   text-align: center;
   padding: 2rem;
   background-color: #ffffff;
-  color: #64748b;
+  color: #475569;
   border-top: none;
   font-size: 0.875rem;
 }
@@ -408,7 +449,7 @@
 }
 
 .not-found-card p {
-  color: #64748b;
+  color: #475569;
   margin-bottom: 1.5rem;
 }
 

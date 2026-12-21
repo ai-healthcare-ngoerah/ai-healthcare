@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle, TrendingDown, ArrowRight, Clock, Sparkles, ShieldCheck, Stethoscope, Cpu, MessageSquare, Microscope, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CheckCircle, TrendingDown, ArrowRight, Clock, Sparkles, ShieldCheck, Stethoscope, Cpu, MessageSquare, Microscope, ChevronLeft, ChevronRight, Building2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
-import { articlesData } from '../data/articlesData';
+import { getPublicArticles } from '../services/api';
+import { applyPageSeo, getSiteBaseUrl } from '../utils/seo';
 import ClinicDemoModal from '../components/landing/ClinicDemoModal';
 import LandingFloatingAssistant from '../components/landing/LandingFloatingAssistant';
 import './Landing.css';
@@ -13,9 +14,86 @@ const Landing = () => {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const [articles, setArticles] = useState([]);
+  const [articlesLoading, setArticlesLoading] = useState(true);
 
   const lang = i18n.language === 'en' ? 'en' : 'id';
-  const featuredArticles = articlesData.slice(0, 3);
+  const featuredArticles = articles.slice(0, 3);
+  const simanisUrl = import.meta.env.VITE_SIMANIS_URL || 'https://simanis.my.id/';
+
+  useEffect(() => {
+    const baseUrl = getSiteBaseUrl();
+    const title = lang === 'en'
+      ? 'USADA AI | SIMANIS - Smart Integrated Medical AI Network & Information System'
+      : 'USADA AI | SIMANIS - Smart Integrated Medical AI Network & Information System';
+    const description = lang === 'en'
+      ? 'USADA AI within SIMANIS by Usada Tech automates SOAP clinical notes, WhatsApp patient booking, BPJS claim checks, INA-CBGs reconciliation, and medical literature lookup for clinics and hospitals.'
+      : 'USADA AI dalam ekosistem SIMANIS oleh Usada Tech mengotomatiskan catatan klinis SOAP, pendaftaran WhatsApp, verifikasi klaim BPJS, rekonsiliasi INA-CBGs, dan riset literatur medis untuk klinik dan rumah sakit.';
+
+    applyPageSeo({
+      title,
+      description,
+      canonicalPath: '/',
+      lang,
+      alternates: [
+        { hrefLang: 'id', path: '/' },
+        { hrefLang: 'en', path: '/' },
+      ],
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'Organization',
+            name: 'Usada Tech',
+            alternateName: ['USADA AI', 'SIMANIS'],
+            url: baseUrl,
+            logo: `${baseUrl}/logos/usada-ai-icon.png`,
+            description,
+          },
+          {
+            '@type': 'SoftwareApplication',
+            name: 'USADA AI | SIMANIS',
+            alternateName: 'Smart Integrated Medical AI Network & Information System',
+            applicationCategory: 'HealthApplication',
+            operatingSystem: 'Web',
+            url: baseUrl,
+            description,
+            offers: {
+              '@type': 'AggregateOffer',
+              priceCurrency: 'IDR',
+              lowPrice: '300000',
+              highPrice: '2000000',
+              offerCount: '4',
+            },
+          },
+        ],
+      },
+    });
+  }, [lang]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadArticles = async () => {
+      setArticlesLoading(true);
+      try {
+        const data = await getPublicArticles(lang, 6);
+        if (!cancelled) {
+          setArticles(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setArticles([]);
+          console.error('Failed to load landing articles:', err);
+        }
+      } finally {
+        if (!cancelled) setArticlesLoading(false);
+      }
+    };
+    loadArticles();
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
 
   const partnerRow1 = [
     {
@@ -193,7 +271,7 @@ const Landing = () => {
           <img src="/logos/usada-ai-icon.webp" alt="USADA AI Logo" style={{ height: '40px', width: '40px', objectFit: 'contain' }} />
           <div className="landing-logo-text">
             <h2>{t('landing.nav.brand', 'USADA AI')}</h2>
-            <span className="landing-logo-subtitle">{t('landing.nav.brandSubtitle', 'Sistem Otomasi Klinis oleh Usada Tech')}</span>
+            <span className="landing-logo-subtitle">{t('landing.nav.brandSubtitle', 'SIMANIS oleh Usada Tech')}</span>
           </div>
         </div>
         <div className="landing-nav-links">
@@ -378,6 +456,32 @@ const Landing = () => {
               </div>
             </div>
           </section>
+
+          {/* SIMANIS (SIMRS) Trial Banner */}
+          <aside className="simanis-trial-bar" aria-labelledby="simanis-trial-heading">
+            <div className="simanis-trial-content">
+              <div className="simanis-trial-icon" aria-hidden="true">
+                <Building2 size={22} />
+              </div>
+              <div className="simanis-trial-text">
+                <h4 id="simanis-trial-heading">
+                  {t('landing.simanisBanner.title', 'Coba SIMANIS, SIMRS Terintegrasi untuk RS & Klinik')}
+                </h4>
+                <p>
+                  {t('landing.simanisBanner.desc', 'Jalankan admisi, rekam medis elektronik, antrean poli, dan integrasi alur klinis dalam satu sistem yang siap terhubung dengan modul USADA AI.')}
+                </p>
+              </div>
+            </div>
+            <a
+              href={simanisUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="simanis-trial-cta-btn"
+            >
+              <span>{t('landing.simanisBanner.cta', 'Coba SIMANIS')}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </aside>
 
           {/* Pricing & Billing Section */}
           <section id="harga" className="pricing-section text-center">
@@ -733,44 +837,51 @@ const Landing = () => {
               <h2>{t('landing.articles.title')}</h2>
             </div>
             <div className="articles-grid">
-              {featuredArticles.map((art) => {
-                const data = art[lang] || art.id;
-                return (
-                  <div key={art.slug} className="article-card active-article">
-                    {art.image && (
-                      <div className="article-card-thumb-wrapper">
-                        <img
-                          src={art.image}
-                          alt={data.title}
-                          className="article-card-thumb-img"
-                          loading="lazy"
-                        />
-                      </div>
-                    )}
-                    <div className="article-card-content">
-                      <span className="article-tag">{data.tag}</span>
-                      <h3>{data.title}</h3>
-                      <p>{data.excerpt}</p>
-                      <button
-                        className="article-read-btn"
-                        onClick={() => navigate(`/artikel/${art.slug}`)}
-                      >
-                        <span>{t('landing.articles.readMore', 'Selengkapnya')}</span>
-                        <ArrowRight size={14} />
-                      </button>
+              {articlesLoading && (
+                <p style={{ color: '#475569', gridColumn: '1 / -1', textAlign: 'center' }}>
+                  {lang === 'en' ? 'Loading articles...' : 'Memuat artikel...'}
+                </p>
+              )}
+              {!articlesLoading && featuredArticles.length === 0 && (
+                <p style={{ color: '#475569', gridColumn: '1 / -1', textAlign: 'center' }}>
+                  {lang === 'en' ? 'No published articles yet.' : 'Belum ada artikel yang dipublikasikan.'}
+                </p>
+              )}
+              {!articlesLoading && featuredArticles.map((art) => (
+                <article key={art.slug} className="article-card active-article">
+                  {art.image_url && (
+                    <div className="article-card-thumb-wrapper">
+                      <img
+                        src={art.image_url}
+                        alt={art.title}
+                        className="article-card-thumb-img"
+                        loading="lazy"
+                      />
                     </div>
+                  )}
+                  <div className="article-card-content">
+                    <span className="article-tag">{art.topic}</span>
+                    <h3>{art.title}</h3>
+                    <p>{art.summary}</p>
+                    <button
+                      className="article-read-btn"
+                      onClick={() => navigate(`/artikel/${art.slug}`)}
+                    >
+                      <span>{t('landing.articles.readMore', 'Selengkapnya')}</span>
+                      <ArrowRight size={14} />
+                    </button>
                   </div>
-                );
-              })}
+                </article>
+              ))}
             </div>
 
-            {articlesData.length > 3 && (
+            {articles.length > 0 && (
               <div className="view-all-articles-wrapper text-center">
                 <button
                   className="view-all-articles-btn"
                   onClick={() => navigate('/artikel')}
                 >
-                  <span>{t('landing.articles.viewAll', 'Lihat Semua Artikel (Selengkapnya)')}</span>
+                  <span>{t('landing.articles.viewAll', 'Lihat Semua Artikel')}</span>
                   <ArrowRight size={16} />
                 </button>
               </div>
@@ -809,7 +920,7 @@ const Landing = () => {
         onClose={() => setIsDemoModalOpen(false)}
       />
 
-      <LandingFloatingAssistant onOpenDemo={() => setIsDemoModalOpen(true)} />
+      <LandingFloatingAssistant />
     </div>
   );
 };

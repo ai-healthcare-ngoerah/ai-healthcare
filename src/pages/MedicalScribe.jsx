@@ -32,13 +32,15 @@ const MedicalScribe = () => {
   const [isGeneratingSoap, setIsGeneratingSoap] = useState(false);
   const [error, setError] = useState(null);
 
-  // Patient Identity & Queue State
+  // Patient Identity & Queue State (supports URL handoff from Queue / Control Schedule)
   const [queue, setQueue] = useState([]);
   const [selectedQueueId, setSelectedQueueId] = useState('');
-  const [patientId, setPatientId] = useState('');
-  const [patientName, setPatientName] = useState('');
-  const [patientPhone, setPatientPhone] = useState('');
-  const [medicalRecordNo, setMedicalRecordNo] = useState('');
+  const [patientId, setPatientId] = useState(() => searchParams.get('patient_id') || '');
+  const [patientName, setPatientName] = useState(() => searchParams.get('patient_name') || '');
+  const [patientPhone, setPatientPhone] = useState(() => searchParams.get('phone') || '');
+  const [medicalRecordNo, setMedicalRecordNo] = useState(() => searchParams.get('mrn') || '');
+  const [doctorName, setDoctorName] = useState(() => searchParams.get('doctor_name') || '');
+  const [poliName, setPoliName] = useState(() => searchParams.get('poli_name') || '');
 
   // Result state
   const [transcription, setTranscription] = useState('');
@@ -84,19 +86,40 @@ const MedicalScribe = () => {
     }
   };
 
+  const initialUrlPid = searchParams.get('patient_id');
+  const initialUrlMrn = searchParams.get('mrn');
+  const initialUrlPhone = searchParams.get('phone');
+  const initialUrlDoctor = searchParams.get('doctor_name');
+  const initialUrlPoli = searchParams.get('poli_name');
+
   useEffect(() => {
     const fetchQueue = async () => {
       try {
         const data = await getTodayQueue();
         if (Array.isArray(data)) {
           setQueue(data);
+          if (initialUrlPid || initialUrlMrn) {
+            const matched = data.find(
+              (q) =>
+                (initialUrlPid && String(q.patient_id) === String(initialUrlPid)) ||
+                (initialUrlMrn && String(q.medical_record_no) === String(initialUrlMrn))
+            );
+            if (matched) {
+              setSelectedQueueId(String(matched.id || matched.appointment_id || ''));
+              if (!initialUrlPhone && matched.phone) setPatientPhone(matched.phone);
+              if (!initialUrlDoctor && matched.doctor_name) setDoctorName(matched.doctor_name);
+              if (!initialUrlPoli && (matched.poli_name || matched.department)) {
+                setPoliName(matched.poli_name || matched.department);
+              }
+            }
+          }
         }
       } catch (err) {
         console.error('Failed to load queue in MedicalScribe:', err);
       }
     };
     fetchQueue();
-  }, []);
+  }, [initialUrlPid, initialUrlMrn, initialUrlPhone, initialUrlDoctor, initialUrlPoli]);
 
   const handleSelectQueue = (eOrId) => {
     const qId = typeof eOrId === 'object' && eOrId?.target ? eOrId.target.value : (eOrId || '');
@@ -123,37 +146,26 @@ const MedicalScribe = () => {
     setIsModalOpen(true);
   };
 
-  const handleFinishRecording = async (audioBlob, liveText) => {
+  const handleFinishRecording = async (audioBlob) => {
     setIsProcessing(true);
     setError(null);
 
     try {
-      if (audioBlob && audioBlob.size > 500) {
-        try {
-          // 1. Transcribe recorded audio via Whisper first without running SOAP mapping yet
-          const response = await transcribeAudioScribe(audioBlob, 'recording.webm', null);
-          setPendingTranscript(response.transcription || liveText || '');
-          setPendingLanguage(response.language || null);
-          setIsModalOpen(false);
-          setIsTranscriptModalOpen(true);
-          return;
-        } catch (uploadErr) {
-          console.warn('Audio upload/Whisper failed, falling back to liveText transcript:', uploadErr);
-        }
+      if (!audioBlob || !audioBlob.size) {
+        throw new Error(t('scribe.modal.transcriptionError'));
       }
-
-      // 2. Fallback: show Web Speech API liveText in transcript confirmation modal
-      if (liveText && liveText.trim().length > 0) {
-        setPendingTranscript(liveText.trim());
-        setPendingLanguage(null);
-        setIsModalOpen(false);
-        setIsTranscriptModalOpen(true);
-      } else {
-        throw new Error(t('scribe.modal.idleText', 'Rekaman audio kosong atau tidak dapat dikenali. Silakan coba lagi dan pastikan berbicara di dekat mikrofon.'));
+      const response = await transcribeAudioScribe(audioBlob, 'recording.webm', null);
+      if (typeof response.transcription !== 'string' || !response.transcription.trim()) {
+        throw new Error(t('scribe.modal.transcriptionError'));
       }
+      setPendingTranscript(response.transcription);
+      setPendingLanguage(response.language || null);
+      setIsModalOpen(false);
+      setIsTranscriptModalOpen(true);
     } catch (err) {
       console.error('Audio scribe error:', err);
-      setError(err.message || 'Terjadi kesalahan saat memproses transkripsi audio.');
+      setIsModalOpen(false);
+      setError(err.message || t('scribe.modal.transcriptionError'));
     } finally {
       setIsProcessing(false);
     }
@@ -520,7 +532,9 @@ const MedicalScribe = () => {
                 patientName,
                 patientPhone,
                 medicalRecordNo,
-                selectedQueueId
+                selectedQueueId,
+                doctorName,
+                poliName
               }}
               onPatientChange={({ patientId: newPid, patientName: newPName, patientPhone: newPPhone, medicalRecordNo: newRM }) => {
                 if (newPid !== undefined) setPatientId(newPid);
@@ -537,6 +551,7 @@ const MedicalScribe = () => {
             onClose={() => setIsModalOpen(false)}
             onFinishRecording={handleFinishRecording}
             isProcessing={isProcessing}
+            enableLivePreview={false}
           />
 
           {/* Transcript Confirmation Modal before SOAP creation */}

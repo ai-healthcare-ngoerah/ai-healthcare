@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import DashboardAnalysis from './pages/DashboardAnalysis';
 import DocumentChecking from './pages/DocumentChecking';
@@ -8,7 +8,6 @@ import MedicalScribe from './pages/MedicalScribe';
 import ScribeList from './components/scribe/ScribeList';
 import ScribeCustomization from './pages/ScribeCustomization';
 import AIKnowledge from './pages/AIKnowledge';
-import RadiologyASR from './pages/RadiologyASR';
 import KnowledgeBase from './pages/KnowledgeBase';
 import AddKnowledge from './pages/AddKnowledge';
 import ClaimVerification from './pages/ClaimVerification';
@@ -50,6 +49,11 @@ function ScribeRestrictedRoute({ children }) {
     return <Navigate to="/app/asisten-medis" replace />;
   }
   return children;
+}
+
+function PreserveSearchRedirect({ to }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search || ''}`} replace />;
 }
 
 function App() {
@@ -114,9 +118,9 @@ function App() {
               <Route path="bpjs-claim/history" element={<DocumentCheckingHistory />} />
               <Route path="bpjs-claim/knowledge" element={<KnowledgeBase />} />
               <Route path="bpjs-claim/knowledge/tambah" element={<AddKnowledge />} />
-              <Route path="pengecekan-dokumen" element={<Navigate to="/app/bpjs-claim" replace />} />
+              <Route path="pengecekan-dokumen" element={<PreserveSearchRedirect to="/app/bpjs-claim" />} />
               <Route path="claim-verification" element={<ClaimVerification />} />
-              <Route path="asr-radiologi" element={<RadiologyASR />} />
+              <Route path="asr-radiologi" element={<Navigate to="/app/asisten-medis" replace />} />
               <Route path="ai-agent/reservasi" element={<PatientReservation />} />
               <Route path="connect-reservation" element={<ErrorBoundary><ConnectReservation /></ErrorBoundary>} />
               <Route path="ai-agent/kontrol" element={<ControlSchedule />} />

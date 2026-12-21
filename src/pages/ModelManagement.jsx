@@ -17,6 +17,13 @@ import './ModelManagement.css';
 
 const AI_OPTIONS = [
   {
+    provider: 'bifrost',
+    model: 'default',
+    label: 'Bifrost Gateway: default',
+    badge: 'Bifrost Router',
+    latency: '280ms'
+  },
+  {
     provider: 'azure',
     model: 'gpt-5.4',
     label: 'Azure OpenAI: gpt-5.4',
@@ -46,8 +53,9 @@ const ModelManagement = () => {
   const navigate = useNavigate();
 
   // Active AI Engine Switcher States
-  const [selectedProvider, setSelectedProvider] = useState('azure');
-  const [selectedModel, setSelectedModel] = useState('gpt-5.4');
+  const [selectedProvider, setSelectedProvider] = useState('bifrost');
+  const [selectedModel, setSelectedModel] = useState('default');
+  const [engineOptions, setEngineOptions] = useState(AI_OPTIONS);
   const [isUpdatingAI, setIsUpdatingAI] = useState(false);
 
   // Token Tracker States
@@ -79,6 +87,9 @@ const ModelManagement = () => {
       if (activeConfig) {
         if (activeConfig.active_provider) setSelectedProvider(activeConfig.active_provider);
         if (activeConfig.active_model) setSelectedModel(activeConfig.active_model);
+        if (Array.isArray(activeConfig.available_models) && activeConfig.available_models.length > 0) {
+          setEngineOptions(activeConfig.available_models);
+        }
       } else if (usage?.active_engine) {
         setSelectedProvider(usage.active_engine.provider);
         setSelectedModel(usage.active_engine.model);
@@ -264,7 +275,7 @@ const ModelManagement = () => {
         </div>
 
         <div className="mm-engine-grid">
-          {AI_OPTIONS.map((opt) => {
+          {engineOptions.map((opt) => {
             const isActive = selectedProvider.toLowerCase() === opt.provider && selectedModel === opt.model;
             return (
               <div

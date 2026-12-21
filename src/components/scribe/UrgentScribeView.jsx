@@ -9,34 +9,6 @@ import { useTranslation } from 'react-i18next';
 import RealtimeAudioModal from './RealtimeAudioModal';
 import { buildApiUrl, safeFetch } from '../../utils/apiConfig';
 
-const PRESET_SCENARIOS = [
-  {
-    title: 'Trauma & Syok Hipovolemik (UGD)',
-    text: 'Pasien trauma kecelakaan, tensi 80/50, nadi 130, SpO2 88%, perdarahan 1200cc aktif di paha.',
-    setting: 'UGD_TRIAGE'
-  },
-  {
-    title: 'Henti Jantung VF/VT (Resusitasi)',
-    text: 'Pasien tidak sadar, nadi tidak teraba, monitor EKG menunjukkan Ventricular Fibrillation (VF), RR 0, SpO2 70%.',
-    setting: 'RESUSCITATION'
-  },
-  {
-    title: 'Hipotensi & Pendarahan Masif (Operasi)',
-    text: 'Intra-operatif laparatomi, tensi 70/40, MAP 50, nadi 125, perdarahan 1500cc, EtCO2 25.',
-    setting: 'OPERATING_ROOM'
-  },
-  {
-    title: 'Krisis Hipertermia Maligna (Kamar Bedah)',
-    text: 'Pasien pasca inhalasi Sevoflurane, EtCO2 65, temperatur 39.8, takikardia 145, kekakuan otot ekstremitas.',
-    setting: 'OPERATING_ROOM'
-  },
-  {
-    title: 'Kecurigaan Sepsis Berat (ICU/UGD)',
-    text: 'Pasien demam tinggi suhu 39.2, respirasi nafas 28 kali per menit, tensi 90/55, GCS 13 tampak letargis.',
-    setting: 'ICU_HCU'
-  }
-];
-
 const CLINICAL_SETTINGS = [
   { id: 'UGD_TRIAGE', label: 'UGD & Triage Trauma' },
   { id: 'OPERATING_ROOM', label: 'Kamar Operasi (Bedah & Anestesi)' },
@@ -242,11 +214,6 @@ const UrgentScribeView = () => {
     );
   };
 
-  const handleApplyPreset = (preset) => {
-    setClinicalSetting(preset.setting);
-    handleAnalyze(preset.text, preset.setting);
-  };
-
   const handleResetSession = () => {
     if (recognitionRef.current && isLiveListening) {
       try {
@@ -446,44 +413,6 @@ const UrgentScribeView = () => {
           }}
         >
 
-
-        {/* Quick Simulation Chips (Hidden as per user request)
-        <div style={{ marginBottom: '1.25rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
-            Simulasi Kasus Instan (Kirim Langsung ke AI):
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {PRESET_SCENARIOS.map((p, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => handleApplyPreset(p)}
-                style={{
-                  padding: '0.35rem 0.75rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 500,
-                  borderRadius: '6px',
-                  border: '1px solid #cbd5e1',
-                  background: '#f8fafc',
-                  color: '#334155',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease'
-                }}
-                onMouseOver={(e) => {
-                  e.currentTarget.style.borderColor = '#dc2626';
-                  e.currentTarget.style.color = '#dc2626';
-                }}
-                onMouseOut={(e) => {
-                  e.currentTarget.style.borderColor = '#cbd5e1';
-                  e.currentTarget.style.color = '#334155';
-                }}
-              >
-                {p.title}
-              </button>
-            ))}
-          </div>
-        </div>
-        */}
 
         {/* Chat Stream Message Container */}
         <div

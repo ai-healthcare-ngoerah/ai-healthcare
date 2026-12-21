@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Bot, X, Send, ArrowRight, RefreshCw } from 'lucide-react';
+import { Bot, X, Send, RefreshCw } from 'lucide-react';
 import { chatWithAiAgent } from '../../services/api';
 import './LandingFloatingAssistant.css';
 
-const LandingFloatingAssistant = ({ onOpenDemo }) => {
+const LandingFloatingAssistant = () => {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,8 +32,8 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
     const q = (text || '').toLowerCase();
     if (/trial|gratis|free|harga|paket|price|cost|demo/i.test(q)) {
       return isEn
-        ? 'USADA AI offers a 1-month free trial of our Standard Suite for the first 3 partner clinics or hospitals, deployed securely on your local server without long-term lock-in. Click "Book Free Clinic Demo" below to schedule onboarding.'
-        : 'USADA AI menyediakan uji coba gratis 1 bulan untuk Paket Standar bagi 3 klinik atau RS mitra pertama, dipasang aman langsung di server faskes tanpa kontrak mengikat. Klik tombol "Jadwalkan Demo Gratis" di bawah untuk mendaftar.';
+        ? 'USADA AI offers a 1-month free trial of our Standard Suite for the first 3 partner clinics or hospitals, deployed securely on your local server without long-term lock-in. Use the demo form on this page to schedule onboarding.'
+        : 'USADA AI menyediakan uji coba gratis 1 bulan untuk Paket Standar bagi 3 klinik atau RS mitra pertama, dipasang aman langsung di server faskes tanpa kontrak mengikat. Gunakan formulir demo di halaman ini untuk mendaftar.';
     }
     if (/modul|fitur|layanan|feature|scribe|bpjs|whatsapp|analytics|antre|booking/i.test(q)) {
       return isEn
@@ -41,8 +41,8 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
         : 'USADA AI mencakup 5 modul terintegrasi: AI Medical Scribe (SOAP & ICD-10), Verifikasi Klaim BPJS, Admisi & Antrean Cerdas, WhatsApp AI Omnichannel, dan Dashboard Analisis Operasional.';
     }
     return isEn
-      ? 'USADA AI automates clinical documentation, BPJS claim checks, and patient admission workflows in compliance with PMK 24/2022 and SatuSehat. Use the button below to schedule a tailored clinic demo.'
-      : 'USADA AI mengotomatiskan pencatatan rekam medis, audit klaim BPJS, dan alur admisi pasien sesuai standar PMK 24/2022 dan SatuSehat. Gunakan tombol di bawah untuk menjadwalkan demo langsung.';
+      ? 'USADA AI automates clinical documentation, BPJS claim checks, and patient admission workflows in compliance with PMK 24/2022 and SatuSehat. Use the demo form on this page to schedule a clinic walkthrough.'
+      : 'USADA AI mengotomatiskan pencatatan rekam medis, audit klaim BPJS, dan alur admisi pasien sesuai standar PMK 24/2022 dan SatuSehat. Gunakan formulir demo di halaman ini untuk menjadwalkan demo langsung.';
   };
 
   useEffect(() => {
@@ -159,52 +159,49 @@ const LandingFloatingAssistant = ({ onOpenDemo }) => {
           </div>
 
           <div className="lfa-drawer-body">
-            <p className="lfa-greeting">{t('landing.floatingAssistant.greeting')}</p>
-
-            {(messages.length > 0 || loading) && (
-              <div className="lfa-messages">
-                {messages.map((msg) => (
-                  <div key={msg.id} className={`lfa-msg lfa-msg-${msg.role}`}>
+            <div className="lfa-messages">
+              {[
+                { id: 'lfa-greeting', role: 'assistant', text: t('landing.floatingAssistant.greeting') },
+                ...messages
+              ].map((msg) =>
+                msg.role === 'user' ? (
+                  <div key={msg.id} className="lfa-msg lfa-msg-user">
                     <span>{msg.text}</span>
-                    {msg.role === 'assistant' && msg.isFallback && (
-                      <div className="lfa-msg-footer">
-                        <span className="lfa-fallback-note">
-                          {t('landing.floatingAssistant.fallbackNotice')}
-                        </span>
-                        <button
-                          type="button"
-                          className="lfa-retry-btn"
-                          onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
-                          disabled={loading}
-                        >
-                          {t('landing.floatingAssistant.retryAction')}
-                        </button>
-                      </div>
-                    )}
                   </div>
-                ))}
-                {loading && (
-                  <div className="lfa-loading" role="status" aria-live="polite">
-                    <RefreshCw size={14} className="spin" />
-                    <span>{t('landing.floatingAssistant.loading')}</span>
+                ) : (
+                  <div key={msg.id} className="lfa-msg-row">
+                    <div className="lfa-msg-avatar" aria-hidden="true">
+                      <Bot size={15} />
+                    </div>
+                    <div className="lfa-msg lfa-msg-assistant">
+                      <span>{msg.text}</span>
+                      {msg.isFallback && (
+                        <div className="lfa-msg-footer">
+                          <span className="lfa-fallback-note">
+                            {t('landing.floatingAssistant.fallbackNotice')}
+                          </span>
+                          <button
+                            type="button"
+                            className="lfa-retry-btn"
+                            onClick={() => sendMessage(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
+                            disabled={loading}
+                          >
+                            {t('landing.floatingAssistant.retryAction')}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-            )}
+                )
+              )}
+              {loading && (
+                <div className="lfa-loading" role="status" aria-live="polite">
+                  <RefreshCw size={14} className="spin" />
+                  <span>{t('landing.floatingAssistant.loading')}</span>
+                </div>
+              )}
+            </div>
 
-            {onOpenDemo && (
-              <button
-                type="button"
-                className="lfa-demo-cta"
-                onClick={() => {
-                  setIsOpen(false);
-                  onOpenDemo();
-                }}
-              >
-                <span>{t('landing.floatingAssistant.demoCta')}</span>
-                <ArrowRight size={15} />
-              </button>
-            )}
             <div ref={messagesEndRef} aria-hidden="true" />
           </div>
 

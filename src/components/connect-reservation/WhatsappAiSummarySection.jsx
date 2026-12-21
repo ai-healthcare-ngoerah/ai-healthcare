@@ -61,21 +61,23 @@ const WhatsappAiSummarySection = ({
             <div className="cr-kpi-card">
               <span className="cr-kpi-label">Total Pesan Diproses</span>
               <div className="cr-kpi-val">
-                {summaryData?.metrics?.total_messages || summaryData?.total_messages || '142'}
+                {summaryData?.metrics?.total_messages ?? summaryData?.total_messages ?? 0}
               </div>
               <span className="cr-kpi-hint">Dari seluruh saluran faskes</span>
             </div>
             <div className="cr-kpi-card">
               <span className="cr-kpi-label">Tingkat Konfirmasi Tiket</span>
               <div className="cr-kpi-val text-emerald">
-                {summaryData?.metrics?.confirmation_rate_percent || summaryData?.confirmation_rate || '94.2'}%
+                {summaryData?.metrics?.confirmation_rate_percent ?? summaryData?.confirmation_rate ?? 0}%
               </div>
-              <span className="cr-kpi-hint">Reservasi terbit tanpa kendala</span>
+              <span className="cr-kpi-hint">Reservasi terbit dari pesan masuk</span>
             </div>
             <div className="cr-kpi-card">
-              <span className="cr-kpi-label">Rata-rata Waktu Respons AI</span>
-              <div className="cr-kpi-val text-blue">1.4s</div>
-              <span className="cr-kpi-hint">Triase instan 24 jam nonstop</span>
+              <span className="cr-kpi-label">Pasien Unik Terlayani</span>
+              <div className="cr-kpi-val text-blue">
+                {summaryData?.metrics?.unique_patients ?? 0}
+              </div>
+              <span className="cr-kpi-hint">Kontak pasien terdata pada periode ini</span>
             </div>
           </div>
 
@@ -87,8 +89,9 @@ const WhatsappAiSummarySection = ({
                 <h4>Ringkasan Eksekutif Pola Pasien</h4>
               </div>
               <p className="cr-insight-text">
-                {summaryData?.summary?.executive_overview ||
-                  'Sebagian besar pasien mendaftar untuk Poliklinik Umum dan Poliklinik Anak pada jam pelayanan pagi 08:30 sampai 11:00 WITA. Pasien merespons sangat positif format antrean instan dengan tingkat kehadiran tepat waktu mencapai 91 persen.'}
+                {Array.isArray(summaryData?.summary?.executive_overview)
+                  ? summaryData.summary.executive_overview.join(' ')
+                  : (summaryData?.summary?.executive_overview || 'Belum ada data ringkasan untuk periode yang dipilih.')}
               </p>
             </div>
 
@@ -97,11 +100,26 @@ const WhatsappAiSummarySection = ({
                 <Zap size={18} color="#0284c7" />
                 <h4>Rekomendasi Tindakan Staf Loket</h4>
               </div>
-              <ul className="cr-action-list">
-                <li>Persiapkan berkas rekam medis Poli Umum lebih awal untuk pasien antrean jam 09:00 WITA.</li>
-                <li>Sosialisasikan pemindaian standee akrilik di loket pendaftaran untuk mengurai antrean fisik.</li>
-                <li>Pastikan kuota Poli Gigi dibuka tepat waktu sesuai jadwal DPJP yang aktif.</li>
-              </ul>
+              {(() => {
+                const rawItems = summaryData?.summary?.staff_action_items;
+                const actionItems = Array.isArray(rawItems)
+                  ? rawItems.filter(Boolean)
+                  : (typeof rawItems === 'string' && rawItems.trim() ? [rawItems.trim()] : []);
+                if (actionItems.length === 0) {
+                  return (
+                    <p className="cr-insight-text">
+                      Belum ada rekomendasi tindakan untuk periode ini. Klik Analisis Ulang setelah ada interaksi masuk.
+                    </p>
+                  );
+                }
+                return (
+                  <ul className="cr-action-list">
+                    {actionItems.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                );
+              })()}
             </div>
           </div>
         </div>

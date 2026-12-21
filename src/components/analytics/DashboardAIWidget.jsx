@@ -1,27 +1,166 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Bot, X, Send, RefreshCw } from 'lucide-react';
-import { analyzeDashboardWithAI } from '../../services/api';
+import { Bot, X, Send, RefreshCw, Check } from 'lucide-react';
+import {
+  analyzeDashboardWithAI,
+  getDashboardAIHistory,
+  clearDashboardAIHistory,
+  confirmDashboardAIAction,
+  cancelDashboardAIAction,
+  getToken
+} from '../../services/api';
 import './DashboardAIWidget.css';
+
+const renderInlineBold = (text) =>
+  String(text || '')
+    .split(/(\*\*[^*]+\*\*)/g)
+    .filter(Boolean)
+    .map((part, idx) =>
+      part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
+        <strong key={idx} className="da-ai-msg-strong">
+          {part.slice(2, -2)}
+        </strong>
+      ) : (
+        part
+      )
+    );
+
+const renderFormattedMessage = (text) => {
+  const lines = String(text || '')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  if (lines.length === 0) return null;
+
+  const blocks = [];
+  let listItems = [];
+  let listType = null;
+
+  const flushList = () => {
+    if (listItems.length > 0) {
+      blocks.push({ type: listType, items: listItems });
+      listItems = [];
+      listType = null;
+    }
+  };
+
+  lines.forEach((line) => {
+    const bulletMatch = line.match(/^[-*\u2022]\s+(.+)$/);
+    const orderedMatch = line.match(/^\d+\.\s+(.+)$/);
+
+    if (bulletMatch) {
+      if (listType && listType !== 'ul') flushList();
+      listType = 'ul';
+      listItems.push(bulletMatch[1]);
+    } else if (orderedMatch) {
+      if (listType && listType !== 'ol') flushList();
+      listType = 'ol';
+      listItems.push(orderedMatch[1]);
+    } else {
+      flushList();
+      blocks.push({ type: 'p', text: line });
+    }
+  });
+  flushList();
+
+  return (
+    <div className="da-ai-msg-body">
+      {blocks.map((block, idx) =>
+        block.type === 'ul' ? (
+          <ul key={idx} className="da-ai-msg-list">
+            {block.items.map((item, itemIdx) => (
+              <li key={itemIdx}>{renderInlineBold(item)}</li>
+            ))}
+          </ul>
+        ) : block.type === 'ol' ? (
+          <ol key={idx} className="da-ai-msg-list da-ai-msg-list--ordered">
+            {block.items.map((item, itemIdx) => (
+              <li key={itemIdx}>{renderInlineBold(item)}</li>
+            ))}
+          </ol>
+        ) : (
+          <p key={idx} className="da-ai-msg-text">
+            {renderInlineBold(block.text)}
+          </p>
+        )
+      )}
+    </div>
+  );
+};
+
+const ENTITY_LABELS = {
+  id: {
+    appointment: 'Janji Temu',
+    doctor: 'Dokter & Kuota',
+    urgent_alert: 'Peringatan Triase UGD',
+    scribe_note: 'Catatan Medis',
+    patient_bundle: 'Berkas Pasien'
+  },
+  en: {
+    appointment: 'Patient Appointment',
+    doctor: 'Doctor & Quota',
+    urgent_alert: 'ER Triage Alert',
+    scribe_note: 'Clinical Note',
+    patient_bundle: 'Patient Records'
+  }
+};
+
+const formatUserBubbleText = (text) =>
+  String(text || '').replace(/\s*\(ref\s+[a-z0-9-]+\)/gi, '').trim();
+
+const humanizeDisplayText = (value) => String(value || '').replace(/_/g, ' ');
+
+const renderDiffRows = (pendingAction) => {
+  const before = pendingAction?.before_summary || {};
+  const after = pendingAction?.after_summary || {};
+  const keys = Array.from(new Set([...Object.keys(before), ...Object.keys(after)]));
+  if (keys.length === 0) return null;
+
+  return (
+    <div className="da-ai-action-diff">
+      {keys.map((key) => (
+        <div key={key} className="da-ai-action-diff-row">
+          <span className="da-ai-action-diff-key">{humanizeDisplayText(key)}:</span>
+          {before[key] !== undefined && (
+            <span className="da-ai-action-diff-old">{humanizeDisplayText(before[key])}</span>
+          )}
+          {after[key] !== undefined && (
+            <span className="da-ai-action-diff-new">
+              {before[key] !== undefined ? `-> ${humanizeDisplayText(after[key])}` : humanizeDisplayText(after[key])}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const DashboardAIWidget = ({
   metrics,
   billingForecast,
   patientsForecast,
-  timeframe
+  timeframe,
+  customStartDate,
+  customEndDate,
+  onDataMutated
 }) => {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState([]);
+  const [actionBusyId, setActionBusyId] = useState(null);
+  const [actionErrors, setActionErrors] = useState({});
+  const [reviseActionId, setReviseActionId] = useState(null);
+  const [reviseText, setReviseText] = useState('');
 
   const requestSeqRef = useRef(0);
   const msgCounterRef = useRef(0);
+  const historyLoadedRef = useRef(false);
   const bodyEndRef = useRef(null);
   const messagesRef = useRef(messages);
-  const prevLangRef = useRef(i18n.language);
 
   useEffect(() => {
     messagesRef.current = messages;
@@ -49,117 +188,76 @@ const DashboardAIWidget = ({
     const patCur = patientsForecast?.current_value;
     const patFcst = patientsForecast?.after_hours_forecast;
 
-    const highlights = [];
-    if (topDiag) {
-      highlights.push(
-        isEn
-          ? `Top diagnosis: ${topDiag.name} (${topDiag.count} cases)`
-          : `Diagnosis terbanyak: ${topDiag.name} (${topDiag.count} kasus)`
-      );
-    }
-    if (topDept) {
-      highlights.push(
-        isEn
-          ? `Highest clinic load: ${topDept.name} (${topDept.utilizationRate}%)`
-          : `Beban poli tertinggi: ${topDept.name} (${topDept.utilizationRate}%)`
-      );
-    }
-    highlights.push(
-      isEn
-        ? `BPJS share: ${bpjsShare}% | ER Triage: ${urgentCount}`
-        : `Porsi BPJS: ${bpjsShare}% | Triase UGD: ${urgentCount}`
-    );
-
     const revNote =
       revCur !== undefined && revFcst !== undefined
         ? isEn
-          ? ` Revenue is projected from ${revCur.toFixed(2)}M to ${revFcst.toFixed(2)}M IDR.`
-          : ` Pendapatan diproyeksikan dari ${revCur.toFixed(2)} Jt ke ${revFcst.toFixed(2)} Jt IDR.`
+          ? `IDR ${revCur.toFixed(2)}M -> IDR ${revFcst.toFixed(2)}M`
+          : `Rp ${revCur.toFixed(2)} Jt -> Rp ${revFcst.toFixed(2)} Jt`
         : '';
     const patNote =
       patCur !== undefined && patFcst !== undefined
-        ? isEn
-          ? ` Visits move from ${patCur.toFixed(1)} to ${patFcst.toFixed(1)}.`
-          : ` Kunjungan diprediksi dari ${patCur.toFixed(1)} ke ${patFcst.toFixed(1)}.`
+        ? `${patCur.toFixed(1)} -> ${patFcst.toFixed(1)}`
         : '';
+
+    const topDiseasesText =
+      (metrics?.diseases || [])
+        .slice(0, 3)
+        .map((d) => `${d.code ? `${d.code} ` : ''}${d.name} (${d.count} ${isEn ? 'cases' : 'kasus'})`)
+        .join('; ') || (isEn ? 'not recorded yet' : 'belum tercatat');
 
     const trimmedQ = (customQuestion || '').trim();
     if (trimmedQ) {
       if (/bpjs|klaim|claim|asuransi|insurance|penjamin|jaminan|coverage|payer/i.test(trimmedQ)) {
         const nonBpjs = Math.max(0, 100 - Number(bpjsShare));
-        const bpjsBilling = (Number(billingM) * (Number(bpjsShare) / 100)).toFixed(1);
+        const bpjsBilling = (Number(billingM) * (Number(bpjsShare) / 100)).toFixed(2);
         return {
           summary: isEn
-            ? `BPJS covers ${bpjsShare}% of visits (~Rp ${bpjsBilling}M of Rp ${billingM}M total billing across ${totalPatients} patients), while ${nonBpjs}% comes from private/out-of-pocket payers. Follow-up adherence stands at ${Number(followUpRate).toFixed(1)}%.`
-            : `Porsi jaminan BPJS mencapai ${bpjsShare}% dari ${totalPatients} pasien (estimasi tagihan Rp ${bpjsBilling} Jt dari total Rp ${billingM} Jt), sedangkan ${nonBpjs}% berasal dari pasien umum/asuransi swasta. Laju kontrol lanjutan tercatat ${Number(followUpRate).toFixed(1)}%.`,
-          highlights
+            ? `BPJS covers ${bpjsShare}% of visits in the ${timeframe} window.\n- **Estimated BPJS Value:** ~IDR ${bpjsBilling}M out of IDR ${billingM}M (${totalPatients} patients)\n- **Private / Out-of-Pocket:** ${nonBpjs}% of visits\n- **Follow-up Rate:** ${Number(followUpRate).toFixed(1)}%`
+            : `Jaminan BPJS mendominasi ${bpjsShare}% layanan pada periode ${timeframe}.\n- **Estimasi Nilai BPJS:** sekitar Rp ${bpjsBilling} juta dari total Rp ${billingM} juta (${totalPatients} pasien)\n- **Pasien Umum/Swasta:** ${nonBpjs}% dari total kunjungan\n- **Kepatuhan Kontrol:** ${Number(followUpRate).toFixed(1)}%`
         };
       }
 
       if (/penyakit|diagnos|icd|kasus|disease|sick|trend|tren/i.test(trimmedQ)) {
-        const topList = (metrics?.diseases || [])
+        const diagList = (metrics?.diseases || [])
           .slice(0, 3)
-          .map((d) => `${d.name} (${d.count})`)
-          .join(', ');
+          .map((d) => `- **${d.code ? `${d.code} ` : ''}${d.name}:** ${d.count} ${isEn ? 'cases' : 'kasus'}`)
+          .join('\n');
         return {
           summary: isEn
-            ? `Across ${totalPatients} visits in the ${timeframe} window, leading diagnoses are ${topList || 'not recorded yet'}. ER triage alerts currently stand at ${urgentCount}.`
-            : `Dari ${totalPatients} kunjungan pada periode ${timeframe}, diagnosis tertinggi meliputi ${topList || 'belum tercatat'}. Peringatan triase UGD saat ini tercatat ${urgentCount} kasus.`,
-          highlights
+            ? `Top recorded diagnoses across ${totalPatients} visits (${timeframe}):\n${diagList || '- **Diagnoses:** not recorded yet'}\n- **ER Triage Alerts:** ${urgentCount} cases`
+            : `Tiga diagnosis terbanyak dari ${totalPatients} kunjungan (${timeframe}):\n${diagList || '- **Diagnosis:** belum tercatat'}\n- **Triase UGD Aktif:** ${urgentCount} kasus`
         };
       }
 
       if (/pendapatan|revenue|tagihan|billing|uang|rupiah|keuangan|proyeksi|forecast|income|cashflow/i.test(trimmedQ)) {
         return {
-          summary: (isEn
-            ? `Estimated billing is Rp ${billingM}M with ${bpjsShare}% BPJS coverage.${revNote} Highest utilization is in ${topDept?.name || 'Primary clinic'} (${topDept?.utilizationRate || 0}%).`
-            : `Estimasi tagihan tercatat Rp ${billingM} Jt dengan porsi BPJS ${bpjsShare}%.${revNote} Beban tertinggi berada di ${topDept?.name || 'Poliklinik utama'} (${topDept?.utilizationRate || 0}%).`).trim(),
-          highlights
+          summary: isEn
+            ? `Estimated billing stands at IDR ${billingM}M across ${totalPatients} patients (${timeframe}).\n- **Revenue Forecast:** ${revNote || 'stable trend'}\n- **BPJS Share:** ${bpjsShare}%\n- **Peak Unit:** ${topDept?.name || 'Primary clinic'} (utilization ${topDept?.utilizationRate || 0}%)`
+            : `Total estimasi tagihan tercatat Rp ${billingM} juta dari ${totalPatients} pasien (${timeframe}).\n- **Proyeksi Pendapatan:** ${revNote || 'tren stabil'}\n- **Kontribusi BPJS:** ${bpjsShare}%\n- **Unit Beban Tertinggi:** ${topDept?.name || 'Poliklinik utama'} (utilisasi ${topDept?.utilizationRate || 0}%)`
         };
       }
 
-      if (/triase|triage|ugd|igd|gawat|darurat|urgent|alert|kritis/i.test(trimmedQ)) {
+      if (/triase|triage|ugd|igd|gawat|darurat|urgent|alert|kritis|antre|queue|poli|depart|load|beban|kapasitas|clinic|capacity|pasien|kunjungan|visit|follow|kontrol/i.test(trimmedQ)) {
         return {
           summary: isEn
-            ? `Active ER triage alerts stand at ${urgentCount} across ${totalPatients} patients (${timeframe}). Highest department utilization is ${topDept?.name || 'Primary clinic'} at ${topDept?.utilizationRate || 0}%.`
-            : `Peringatan triase UGD aktif berjumlah ${urgentCount} kasus dari total ${totalPatients} pasien (${timeframe}). Tekanan kapasitas tertinggi ada pada ${topDept?.name || 'Poliklinik utama'} sebesar ${topDept?.utilizationRate || 0}%.`,
-          highlights
+            ? `Operational load is led by ${topDept?.name || 'Primary clinic'} with ${urgentCount} ER triage alerts (${timeframe}).\n- **Peak Unit:** ${topDept?.name || 'Primary clinic'} (${topDept?.patientVolume || 0} patients, utilization ${topDept?.utilizationRate || 0}%)\n- **Visit Forecast:** ${patNote || `${totalPatients} visits`}\n- **Follow-up Rate:** ${Number(followUpRate).toFixed(1)}%`
+            : `Beban layanan tertinggi berada di ${topDept?.name || 'Poliklinik utama'} dengan ${urgentCount} triase UGD (${timeframe}).\n- **Poli Terpadat:** ${topDept?.name || 'Poliklinik utama'} (${topDept?.patientVolume || 0} pasien, utilisasi ${topDept?.utilizationRate || 0}%)\n- **Proyeksi Kunjungan:** ${patNote || `${totalPatients} kunjungan`}\n- **Laju Tindak Lanjut:** ${Number(followUpRate).toFixed(1)}%`
         };
       }
 
-      if (/pasien|kunjungan|visit|follow|kontrol|demograf|volume/i.test(trimmedQ)) {
-        return {
-          summary: (isEn
-            ? `Patient volume is ${totalPatients} visits (${timeframe}) with a ${Number(followUpRate).toFixed(1)}% follow-up rate.${patNote}`
-            : `Volume kunjungan tercatat ${totalPatients} pasien pada periode ${timeframe} dengan laju kontrol ulang ${Number(followUpRate).toFixed(1)}%.${patNote}`).trim(),
-          highlights
-        };
-      }
-
-      if (/antre|queue|poli|depart|load|beban|kapasitas|clinic|capacity/i.test(trimmedQ)) {
+      if (!/\b(?:isi|dashboard|dasbor|ringkas(?:an)?|overview|summary|halo)\b/i.test(trimmedQ)) {
         return {
           summary: isEn
-            ? `${topDept?.name || 'Primary clinic'} leads utilization at ${topDept?.utilizationRate || 0}% across ${totalPatients} patients. Shifting overflow slots will reduce waiting queues.`
-            : `${topDept?.name || 'Poliklinik utama'} mencatat utilisasi tertinggi sebesar ${topDept?.utilizationRate || 0}% dari total ${totalPatients} pasien. Penambahan slot dokter jaga membantu mengurai antrean.`,
-          highlights
+            ? `Summary for "${trimmedQ}" (${timeframe}):\n- **Volume & Triage:** ${totalPatients} patients, follow-up ${Number(followUpRate).toFixed(1)}%, ER triage ${urgentCount}\n- **Billing & BPJS:** IDR ${billingM}M (${bpjsShare}% BPJS)${revNote ? `, forecast ${revNote}` : ''}\n- **Top Diagnosis:** ${topDiag?.name || '-'} (${topDiag?.count || 0} cases)`
+            : `Ringkasan terkait "${trimmedQ}" pada periode ${timeframe}:\n- **Volume & Triase:** ${totalPatients} pasien, tindak lanjut ${Number(followUpRate).toFixed(1)}%, triase UGD ${urgentCount}\n- **Tagihan & BPJS:** Rp ${billingM} juta (${bpjsShare}% BPJS)${revNote ? `, prakiraan ${revNote}` : ''}\n- **Diagnosis Tertinggi:** ${topDiag?.name || '-'} (${topDiag?.count || 0} kasus)`
         };
       }
-
-      return {
-        summary: (isEn
-          ? `Regarding "${trimmedQ}": across ${totalPatients} patients (${timeframe}), estimated billing is Rp ${billingM}M (${bpjsShare}% BPJS), follow-up rate is ${Number(followUpRate).toFixed(1)}%, ER alerts are ${urgentCount}, and top diagnosis is ${topDiag?.name || '-'}.${revNote}`
-          : `Terkait "${trimmedQ}": dari ${totalPatients} pasien (${timeframe}), estimasi tagihan Rp ${billingM} Jt (${bpjsShare}% BPJS), kontrol lanjutan ${Number(followUpRate).toFixed(1)}%, triase UGD ${urgentCount}, dengan diagnosis terbanyak ${topDiag?.name || '-'}.${revNote}`).trim(),
-        highlights
-      };
     }
 
     return {
-      summary: (
-        isEn
-          ? `Total volume is ${totalPatients} patients with estimated billing of Rp ${billingM}M.`
-          : `Total volume tercatat ${totalPatients} pasien dengan estimasi tagihan Rp ${billingM} Jt.`
-      ) + revNote + patNote,
-      highlights
+      summary: isEn
+        ? `The ${timeframe} dashboard tracks ${totalPatients} patients with estimated billing of IDR ${billingM}M.\n- **Volume & UGD:** ${totalPatients} visits, ${Number(followUpRate).toFixed(1)}% follow-up rate, ${urgentCount} ER triage alerts\n- **BPJS & Revenue Forecast:** ${bpjsShare}% BPJS share${revNote ? `; revenue ${revNote}` : ''}\n- **Top Diagnoses:** ${topDiseasesText}\n- **Busiest Department:** ${topDept?.name || 'Primary clinic'} (${topDept?.patientVolume || 0} patients, utilization ${topDept?.utilizationRate || 0}%)`
+        : `Dasbor periode ${timeframe} merangkum ${totalPatients} kunjungan pasien dengan total estimasi tagihan Rp ${billingM} juta.\n- **Volume & UGD:** ${totalPatients} pasien, laju tindak lanjut ${Number(followUpRate).toFixed(1)}%, dan ${urgentCount} triase UGD\n- **BPJS & Prakiraan Pendapatan:** Porsi BPJS ${bpjsShare}%${revNote ? `; pendapatan ${revNote}` : ''}\n- **Diagnosis Teratas:** ${topDiseasesText}\n- **Poli Terpadat:** ${topDept?.name || 'Poliklinik utama'} (${topDept?.patientVolume || 0} pasien, utilisasi ${topDept?.utilizationRate || 0}%)`
     };
   }, [i18n.language, metrics, billingForecast, patientsForecast, timeframe]);
 
@@ -196,6 +294,8 @@ const DashboardAIWidget = ({
       const payload = {
         language: i18n.language === 'en' ? 'en' : 'id',
         timeframe,
+        start_date: timeframe === 'custom' ? (customStartDate || null) : null,
+        end_date: timeframe === 'custom' ? (customEndDate || null) : null,
         question: trimmedQ || null,
         conversation_history: historySnapshot,
         total_patients: metrics?.totalPatients || 0,
@@ -228,7 +328,9 @@ const DashboardAIWidget = ({
             id: replaceMessageId || nextId(),
             role: 'assistant',
             text: res.summary,
-            highlights: res.highlights || [],
+            pendingAction: res.pending_action || null,
+            choiceOptions: Array.isArray(res.choice_options) ? res.choice_options : [],
+            selectedChoiceId: null,
             source: res.source || 'ai',
             isFallback: res.source === 'fallback',
             retryQuestion: trimmedQ
@@ -241,7 +343,7 @@ const DashboardAIWidget = ({
             id: replaceMessageId || nextId(),
             role: 'assistant',
             text: fb.summary,
-            highlights: fb.highlights,
+            pendingAction: null,
             source: 'fallback',
             isFallback: true,
             retryQuestion: trimmedQ
@@ -256,7 +358,7 @@ const DashboardAIWidget = ({
           id: replaceMessageId || nextId(),
           role: 'assistant',
           text: fb.summary,
-          highlights: fb.highlights,
+          pendingAction: null,
           source: 'fallback',
           isFallback: true,
           retryQuestion: trimmedQ
@@ -267,22 +369,134 @@ const DashboardAIWidget = ({
         setLoading(false);
       }
     }
-  }, [i18n.language, timeframe, metrics, billingForecast, patientsForecast, buildLocalFallback]);
+  }, [i18n.language, timeframe, customStartDate, customEndDate, metrics, billingForecast, patientsForecast, buildLocalFallback]);
 
   useEffect(() => {
-    if (isOpen && messagesRef.current.length === 0) {
-      runAnalysis('', { resetThread: true });
-    }
-  }, [isOpen, runAnalysis]);
+    if (!isOpen || historyLoadedRef.current || !getToken()) return;
+    let active = true;
+    historyLoadedRef.current = true;
+    getDashboardAIHistory()
+      .then((res) => {
+        if (!active || !Array.isArray(res?.items) || res.items.length === 0) return;
+        setMessages(
+          res.items.map((item) => ({
+            id: item.id || nextId(),
+            role: item.role,
+            text: item.text,
+            pendingAction: item.pending_action || null,
+            choiceOptions: Array.isArray(item.choice_options) ? item.choice_options : [],
+            selectedChoiceId: null,
+            source: 'ai',
+            isFallback: false
+          }))
+        );
+      })
+      .catch(() => {
+        /* fallback gracefully to fresh session */
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
-  useEffect(() => {
-    if (prevLangRef.current !== i18n.language) {
-      prevLangRef.current = i18n.language;
-      if (isOpen && messagesRef.current.length <= 1 && !messagesRef.current.some((m) => m.role === 'user')) {
-        runAnalysis('', { resetThread: true });
+  const handleClearHistory = async () => {
+    if (loading || actionBusyId) return;
+    requestSeqRef.current += 1;
+    setMessages([]);
+    setActionErrors({});
+    setReviseActionId(null);
+    setReviseText('');
+    if (getToken()) {
+      try {
+        await clearDashboardAIHistory();
+      } catch {
+        /* local reset still completes */
       }
     }
-  }, [i18n.language, isOpen, runAnalysis]);
+  };
+
+  const handleSelectOption = (msgId, option) => {
+    if (!option?.prompt_text || loading || actionBusyId) return;
+    setMessages((prev) =>
+      prev.map((m) => (m.id === msgId ? { ...m, selectedChoiceId: option.id } : m))
+    );
+    runAnalysis(option.prompt_text, { appendUserTurn: true });
+  };
+
+  const handleActionDecision = async (msgId, actionId, decision) => {
+    if (!actionId || actionBusyId) return;
+    setActionBusyId(actionId);
+    setActionErrors((prev) => ({ ...prev, [actionId]: '' }));
+    if (reviseActionId === actionId) {
+      setReviseActionId(null);
+      setReviseText('');
+    }
+
+    try {
+      const res =
+        decision === 'confirm'
+          ? await confirmDashboardAIAction(actionId)
+          : await cancelDashboardAIAction(actionId);
+
+      setMessages((prev) => [
+        ...prev.map((m) =>
+          m.id === msgId ? { ...m, pendingAction: res?.pending_action || m.pendingAction } : m
+        ),
+        {
+          id: nextId(),
+          role: 'assistant',
+          text: res?.message || (decision === 'confirm' ? 'Aksi selesai dijalankan.' : 'Aksi dibatalkan.'),
+          pendingAction: null,
+          source: 'ai',
+          isFallback: false
+        }
+      ]);
+
+      if (res?.mutated && typeof onDataMutated === 'function') {
+        await onDataMutated();
+      }
+    } catch (err) {
+      setActionErrors((prev) => ({
+        ...prev,
+        [actionId]: err?.message || 'Gagal memproses konfirmasi.'
+      }));
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleSubmitRevision = async (e, msgId, actionId) => {
+    e.preventDefault();
+    const trimmed = reviseText.trim();
+    if (!trimmed || !actionId || actionBusyId || loading) return;
+
+    setActionBusyId(actionId);
+    setActionErrors((prev) => ({ ...prev, [actionId]: '' }));
+    try {
+      const res = await cancelDashboardAIAction(actionId);
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId
+            ? {
+                ...m,
+                pendingAction: res?.pending_action || { ...m.pendingAction, status: 'cancelled' }
+              }
+            : m
+        )
+      );
+      setReviseActionId(null);
+      setReviseText('');
+    } catch (err) {
+      setActionErrors((prev) => ({
+        ...prev,
+        [actionId]: err?.message || 'Gagal membatalkan usulan sebelumnya.'
+      }));
+      setActionBusyId(null);
+      return;
+    }
+    setActionBusyId(null);
+    await runAnalysis(trimmed, { appendUserTurn: true });
+  };
 
   useEffect(() => {
     if (isOpen && bodyEndRef.current) {
@@ -328,12 +542,12 @@ const DashboardAIWidget = ({
               <button
                 type="button"
                 className="da-ai-icon-btn"
-                onClick={() => runAnalysis('', { resetThread: true })}
-                disabled={loading}
-                title={t('analytics.aiAnalyst.refreshAria')}
-                aria-label={t('analytics.aiAnalyst.refreshAria')}
+                onClick={handleClearHistory}
+                disabled={loading || Boolean(actionBusyId)}
+                title={i18n.language === 'en' ? 'Clear chat history' : 'Hapus riwayat percakapan'}
+                aria-label={i18n.language === 'en' ? 'Clear chat history' : 'Hapus riwayat percakapan'}
               >
-                <RefreshCw size={15} className={loading ? 'spin' : ''} />
+                <RefreshCw size={15} className={loading ? 'spin' : ''} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -348,47 +562,206 @@ const DashboardAIWidget = ({
           </div>
 
           <div className="da-ai-drawer-body">
-            {messages.length > 0 && (
-              <div className="da-ai-messages">
-                {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`da-ai-msg ${msg.role === 'user' ? 'da-ai-msg-user' : 'da-ai-msg-assistant'}`}
-                  >
-                    <p className="da-ai-msg-text">{msg.text}</p>
-
-                    {msg.role === 'assistant' && msg.highlights && msg.highlights.length > 0 && (
-                      <div className="da-ai-highlights">
-                        <span className="da-ai-highlights-label">
-                          {t('analytics.aiAnalyst.highlightsLabel')}
-                        </span>
-                        <ul className="da-ai-highlights-list">
-                          {msg.highlights.map((item, idx) => (
-                            <li key={idx}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {msg.role === 'assistant' && msg.isFallback && (
-                      <div className="da-ai-msg-meta">
-                        <span className="da-ai-fallback-note">
-                          {t('analytics.aiAnalyst.fallbackNotice')}
-                        </span>
-                        <button
-                          type="button"
-                          className="da-ai-retry-btn"
-                          onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
-                          disabled={loading}
-                        >
-                          {t('analytics.aiAnalyst.retryAction')}
-                        </button>
-                      </div>
-                    )}
+            <div className="da-ai-messages">
+              {[
+                { id: 'da-greeting', role: 'assistant', text: t('analytics.aiAnalyst.greeting') },
+                ...messages
+              ].map((msg) =>
+                msg.role === 'user' ? (
+                  <div key={msg.id} className="da-ai-msg da-ai-msg-user">
+                    <p className="da-ai-msg-text">{formatUserBubbleText(msg.text)}</p>
                   </div>
-                ))}
-              </div>
-            )}
+                ) : (
+                  <div key={msg.id} className="da-ai-msg-row">
+                    <div className="da-ai-msg-avatar" aria-hidden="true">
+                      <Bot size={15} />
+                    </div>
+                    <div className="da-ai-msg da-ai-msg-assistant">
+                      {renderFormattedMessage(msg.text)}
+
+                      {Array.isArray(msg.choiceOptions) && msg.choiceOptions.length > 0 && (
+                        <div className="da-ai-choice-list" role="group" aria-label={i18n.language === 'en' ? 'Action options' : 'Pilihan tindakan'}>
+                          {msg.choiceOptions.map((opt, idx) => {
+                            const isSelected = msg.selectedChoiceId === opt.id;
+                            const hasSelection = Boolean(msg.selectedChoiceId);
+                            return (
+                              <button
+                                key={opt.id || idx}
+                                type="button"
+                                className={`da-ai-choice-btn ${isSelected ? 'da-ai-choice-btn--selected' : ''}`}
+                                onClick={() => handleSelectOption(msg.id, opt)}
+                                disabled={loading || Boolean(actionBusyId) || hasSelection}
+                              >
+                                <span className="da-ai-choice-num">{idx + 1}</span>
+                                <span className="da-ai-choice-text">
+                                  <span className="da-ai-choice-label">{opt.label}</span>
+                                  {opt.description && (
+                                    <span className="da-ai-choice-desc">{opt.description}</span>
+                                  )}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {msg.pendingAction && (() => {
+                        const act = msg.pendingAction;
+                        const isEn = i18n.language === 'en';
+                        const op = (act.operation || '').toLowerCase();
+                        const isDelete = op === 'delete';
+                        const isBusy = actionBusyId === act.id;
+                        const entityMap = ENTITY_LABELS[isEn ? 'en' : 'id'];
+                        const entityLabel = entityMap[act.entity_type] || humanizeDisplayText(act.entity_type);
+                        const opLabel =
+                          op === 'create'
+                            ? isEn ? 'CREATE' : 'TAMBAH'
+                            : isDelete
+                              ? isEn ? 'DELETE' : 'HAPUS'
+                              : isEn ? 'UPDATE' : 'UBAH';
+                        const confirmLabel =
+                          op === 'create'
+                            ? isEn ? 'Yes, Create' : 'Ya, Buat'
+                            : isDelete
+                              ? isEn ? 'Yes, Delete' : 'Ya, Hapus'
+                              : isEn ? 'Yes, Apply' : 'Ya, Jalankan';
+                        const isRevising = reviseActionId === act.id;
+
+                        return (
+                          <div className={`da-ai-action-card ${isDelete ? 'da-ai-action-card--delete' : ''}`}>
+                            <div className="da-ai-action-head">
+                              <span
+                                className={`da-ai-action-badge ${
+                                  op === 'update'
+                                    ? 'da-ai-action-badge--update'
+                                    : isDelete
+                                      ? 'da-ai-action-badge--delete'
+                                      : ''
+                                }`}
+                              >
+                                {opLabel}
+                              </span>
+                              <span className="da-ai-action-entity">{entityLabel}</span>
+                            </div>
+
+                            <p className="da-ai-action-target">{humanizeDisplayText(act.target_label)}</p>
+                            {renderDiffRows(act)}
+
+                            {act.warning_text && (
+                              <p className={`da-ai-action-warning ${isDelete ? 'da-ai-action-warning--delete' : ''}`}>
+                                {act.warning_text}
+                              </p>
+                            )}
+
+                            {act.status === 'pending' ? (
+                              <>
+                                <div className="da-ai-action-controls">
+                                  <button
+                                    type="button"
+                                    className={`da-ai-action-btn ${isDelete ? 'da-ai-action-btn--delete' : 'da-ai-action-btn--confirm'}`}
+                                    onClick={() => handleActionDecision(msg.id, act.id, 'confirm')}
+                                    disabled={isBusy}
+                                  >
+                                    <Check size={14} aria-hidden="true" />
+                                    <span>{confirmLabel}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="da-ai-action-btn da-ai-action-btn--revise"
+                                    aria-expanded={isRevising}
+                                    onClick={() => {
+                                      setReviseActionId(isRevising ? null : act.id);
+                                      setReviseText('');
+                                    }}
+                                    disabled={isBusy || loading}
+                                  >
+                                    <span>{isEn ? 'Revise' : 'Koreksi'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="da-ai-action-btn da-ai-action-btn--cancel"
+                                    onClick={() => handleActionDecision(msg.id, act.id, 'cancel')}
+                                    disabled={isBusy}
+                                  >
+                                    <span>{isEn ? 'Cancel' : 'Batal'}</span>
+                                  </button>
+                                </div>
+                                {isRevising && (
+                                  <form
+                                    className="da-ai-action-revise-form"
+                                    onSubmit={(e) => handleSubmitRevision(e, msg.id, act.id)}
+                                  >
+                                    <input
+                                      type="text"
+                                      className="da-ai-action-revise-input"
+                                      value={reviseText}
+                                      onChange={(e) => setReviseText(e.target.value)}
+                                      placeholder={
+                                        isEn
+                                          ? 'Type what to adjust...'
+                                          : 'Tulis perbaikan yang diinginkan...'
+                                      }
+                                      aria-label={isEn ? 'Revision instruction' : 'Instruksi koreksi'}
+                                      disabled={isBusy || loading}
+                                      autoFocus
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="da-ai-action-revise-submit"
+                                      disabled={!reviseText.trim() || isBusy || loading}
+                                    >
+                                      {isEn ? 'Send' : 'Kirim'}
+                                    </button>
+                                  </form>
+                                )}
+                              </>
+                            ) : (
+                              <span
+                                className={`da-ai-action-status da-ai-action-status--${
+                                  act.status === 'executed'
+                                    ? 'executed'
+                                    : act.status === 'expired'
+                                      ? 'expired'
+                                      : 'cancelled'
+                                }`}
+                              >
+                                {act.status === 'executed'
+                                  ? isEn ? 'Executed' : 'Selesai Dijalankan'
+                                  : act.status === 'expired'
+                                    ? isEn ? 'Expired' : 'Kedaluwarsa'
+                                    : isEn ? 'Cancelled' : 'Dibatalkan'}
+                              </span>
+                            )}
+
+                            {actionErrors[act.id] && (
+                              <p className="da-ai-action-error" role="alert">
+                                {actionErrors[act.id]}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {msg.isFallback && (
+                        <div className="da-ai-msg-meta">
+                          <span className="da-ai-fallback-note">
+                            {t('analytics.aiAnalyst.fallbackNotice')}
+                          </span>
+                          <button
+                            type="button"
+                            className="da-ai-retry-btn"
+                            onClick={() => runAnalysis(msg.retryQuestion || '', { appendUserTurn: false, replaceMessageId: msg.id })}
+                            disabled={loading}
+                          >
+                            {t('analytics.aiAnalyst.retryAction')}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
 
             {loading && (
               <div className="da-ai-loading" role="status" aria-live="polite">

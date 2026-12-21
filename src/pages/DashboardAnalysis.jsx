@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   BarChart3, Users, Stethoscope, CreditCard, Activity,
   Calendar, RefreshCw, TrendingUp, ShieldCheck,
-  Flame, CheckCircle2, Building2
+  Flame, CheckCircle2, Building2, LayoutGrid, BedDouble, FileCheck2, Siren
 } from 'lucide-react';
 import {
   getDashboardStats,
@@ -12,10 +12,14 @@ import {
   getDoctorSchedules,
   getLocalTodayISO,
   getFullAnalytics,
-  getForecastAnalytics
+  getForecastAnalytics,
+  getSimrsCharts
 } from '../services/api';
 import { getScribeNotes } from '../services/scribeService';
 import StockForecastLineChart from '../components/analytics/StockForecastLineChart';
+import SimrsServiceBedSection from '../components/analytics/SimrsServiceBedSection';
+import SimrsClaimInaCbgSection from '../components/analytics/SimrsClaimInaCbgSection';
+import SimrsEmergencyQualitySection from '../components/analytics/SimrsEmergencyQualitySection';
 import DashboardAIWidget from '../components/analytics/DashboardAIWidget';
 import './DashboardAnalysis.css';
 
@@ -37,6 +41,10 @@ const DashboardAnalysis = () => {
   const [customEndDate, setCustomEndDate] = useState(() => getLocalTodayISO());
 
   const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState('summary');
+  const [simrsCharts, setSimrsCharts] = useState(null);
+  const [simrsLoading, setSimrsLoading] = useState(true);
+  const [simrsError, setSimrsError] = useState(false);
   const [serverAnalytics, setServerAnalytics] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [todayQueue, setTodayQueue] = useState([]);
@@ -82,8 +90,26 @@ const DashboardAnalysis = () => {
     }
   };
 
+  const fetchSimrsCharts = async () => {
+    setSimrsLoading(true);
+    setSimrsError(false);
+    try {
+      const res = await getSimrsCharts(
+        timeframe,
+        timeframe === 'custom' ? customStartDate : undefined,
+        timeframe === 'custom' ? customEndDate : undefined
+      );
+      setSimrsCharts(res || null);
+    } catch {
+      setSimrsError(true);
+    } finally {
+      setSimrsLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchAllData();
+    fetchSimrsCharts();
   }, [timeframe, customStartDate, customEndDate]);
 
   const buildFallbackForecast = (tf, met) => {
@@ -237,7 +263,7 @@ const DashboardAnalysis = () => {
         category: 'Respirasi Akut',
         baseShare: 0.19,
         severity: 'Akut Ringan',
-        color: '#0284c7'
+        color: '#0369a1'
       },
       {
         code: 'K29.7',
@@ -253,7 +279,7 @@ const DashboardAnalysis = () => {
         category: 'Gastrointestinal',
         baseShare: 0.10,
         severity: 'Ringan',
-        color: '#7c3aed'
+        color: '#334155'
       },
       {
         code: 'J02.9',
@@ -319,8 +345,8 @@ const DashboardAnalysis = () => {
         patientShare: 0.16,
         primaryDiagnosis: 'Karies & Periodontitis',
         avgDurationMin: 18.2,
-        color: '#7c3aed',
-        bgColor: '#f5f3ff'
+        color: '#0369a1',
+        bgColor: '#eff6ff'
       },
       {
         code: 'UGD',
@@ -427,6 +453,7 @@ const DashboardAnalysis = () => {
                 type="button"
                 onClick={() => {
                   fetchAllData();
+                  fetchSimrsCharts();
                   fetchBillingForecast();
                   fetchPatientsForecast();
                 }}
@@ -434,7 +461,7 @@ const DashboardAnalysis = () => {
                 title={t('analytics.refreshAria')}
                 aria-label={t('analytics.refreshAria')}
               >
-                <RefreshCw size={16} className={loading || billingLoading || patientsLoading ? 'spin' : ''} />
+                <RefreshCw size={16} className={loading || simrsLoading || billingLoading || patientsLoading ? 'spin' : ''} />
               </button>
             </div>
           </div>
@@ -501,7 +528,52 @@ const DashboardAnalysis = () => {
           </div>
         </div>
 
-        {/* Tier 1: Integrated KPI Metric Strip */}
+        <div className="simrs-subtab-bar" role="tablist" aria-label={t('analytics.simrs.subtabAria')}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'summary'}
+            className={`simrs-subtab-btn ${activeCategory === 'summary' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('summary')}
+          >
+            <LayoutGrid size={16} aria-hidden="true" />
+            <span>{t('analytics.simrs.tabSummary')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'service'}
+            className={`simrs-subtab-btn ${activeCategory === 'service' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('service')}
+          >
+            <BedDouble size={16} aria-hidden="true" />
+            <span>{t('analytics.simrs.tabService')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'claim'}
+            className={`simrs-subtab-btn ${activeCategory === 'claim' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('claim')}
+          >
+            <FileCheck2 size={16} aria-hidden="true" />
+            <span>{t('analytics.simrs.tabClaim')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeCategory === 'emergency'}
+            className={`simrs-subtab-btn ${activeCategory === 'emergency' ? 'active' : ''}`}
+            onClick={() => setActiveCategory('emergency')}
+          >
+            <Siren size={16} aria-hidden="true" />
+            <span>{t('analytics.simrs.tabEmergency')}</span>
+          </button>
+        </div>
+
+        {activeCategory === 'summary' && (
+          <>
+            {/* Tier 1: Integrated KPI Metric Strip */}
         <div className="da-kpi-grid">
           <div className="da-kpi-item">
             <div className="da-kpi-top">
@@ -632,17 +704,17 @@ const DashboardAnalysis = () => {
               <div className="da-payer-stacked-bar">
                 <div
                   className="da-payer-segment"
-                  style={{ width: `${metrics.bpjsShare}%`, backgroundColor: '#059669' }}
+                  style={{ width: `${metrics.bpjsShare}%`, backgroundColor: '#047857' }}
                   title={`${t('analytics.payer.bpjs')}: ${metrics.bpjsShare}%`}
                 />
                 <div
                   className="da-payer-segment"
-                  style={{ width: `${metrics.mandiriShare}%`, backgroundColor: '#0284c7' }}
+                  style={{ width: `${metrics.mandiriShare}%`, backgroundColor: '#0369a1' }}
                   title={`${t('analytics.payer.mandiri')}: ${metrics.mandiriShare}%`}
                 />
                 <div
                   className="da-payer-segment"
-                  style={{ width: `${metrics.swastaShare}%`, backgroundColor: '#7c3aed' }}
+                  style={{ width: `${metrics.swastaShare}%`, backgroundColor: '#334155' }}
                   title={`${t('analytics.payer.swasta')}: ${metrics.swastaShare}%`}
                 />
               </div>
@@ -650,7 +722,7 @@ const DashboardAnalysis = () => {
               <div className="da-payer-legend-grid">
                 <div className="da-payer-legend-item">
                   <div className="da-payer-legend-title">
-                    <span className="da-legend-indicator" style={{ background: '#059669' }} />
+                    <span className="da-legend-indicator" style={{ background: '#047857' }} />
                     <span>{t('analytics.payer.bpjs')}</span>
                   </div>
                   <div className="da-payer-legend-val">{formatIDR(metrics.bpjsBillingIDR)}</div>
@@ -659,7 +731,7 @@ const DashboardAnalysis = () => {
 
                 <div className="da-payer-legend-item">
                   <div className="da-payer-legend-title">
-                    <span className="da-legend-indicator" style={{ background: '#0284c7' }} />
+                    <span className="da-legend-indicator" style={{ background: '#0369a1' }} />
                     <span>{t('analytics.payer.mandiri')}</span>
                   </div>
                   <div className="da-payer-legend-val">{formatIDR(metrics.mandiriBillingIDR)}</div>
@@ -668,7 +740,7 @@ const DashboardAnalysis = () => {
 
                 <div className="da-payer-legend-item">
                   <div className="da-payer-legend-title">
-                    <span className="da-legend-indicator" style={{ background: '#7c3aed' }} />
+                    <span className="da-legend-indicator" style={{ background: '#334155' }} />
                     <span>{t('analytics.payer.swasta')}</span>
                   </div>
                   <div className="da-payer-legend-val">{formatIDR(metrics.swastaBillingIDR)}</div>
@@ -709,21 +781,21 @@ const DashboardAnalysis = () => {
         <div className="da-band">
           <div className="da-card-head">
             <div className="da-card-title-group">
-              <TrendingUp size={18} color="#0284c7" />
+              <TrendingUp size={18} color="#0369a1" />
               <h2 className="da-card-title">{t('analytics.demographics.title')}</h2>
             </div>
           </div>
 
           <div className="da-demo-bar">
-            <div style={{ width: '22%', backgroundColor: '#0284c7' }} title={`${t('analytics.demographics.under18')}: 22%`} />
-            <div style={{ width: '54%', backgroundColor: '#059669' }} title={`${t('analytics.demographics.adult')}: 54%`} />
+            <div style={{ width: '22%', backgroundColor: '#0369a1' }} title={`${t('analytics.demographics.under18')}: 22%`} />
+            <div style={{ width: '54%', backgroundColor: '#047857' }} title={`${t('analytics.demographics.adult')}: 54%`} />
             <div style={{ width: '24%', backgroundColor: '#0f172a' }} title={`${t('analytics.demographics.senior')}: 24%`} />
           </div>
 
           <div className="da-demo-grid">
             <div className="da-demo-item">
               <span className="da-demo-label">
-                <span className="da-legend-indicator" style={{ background: '#0284c7' }} />
+                <span className="da-legend-indicator" style={{ background: '#0369a1' }} />
                 {t('analytics.demographics.under18')}
               </span>
               <div className="da-demo-val">22%</div>
@@ -732,7 +804,7 @@ const DashboardAnalysis = () => {
 
             <div className="da-demo-item">
               <span className="da-demo-label">
-                <span className="da-legend-indicator" style={{ background: '#059669' }} />
+                <span className="da-legend-indicator" style={{ background: '#047857' }} />
                 {t('analytics.demographics.adult')}
               </span>
               <div className="da-demo-val">54%</div>
@@ -754,7 +826,7 @@ const DashboardAnalysis = () => {
         <div className="da-band">
           <div className="da-card-head">
             <div className="da-card-title-group">
-              <Building2 size={18} color="#6d28d9" />
+              <Building2 size={18} color="#1d4ed8" />
               <h2 className="da-card-title">{t('analytics.departments.title')}</h2>
             </div>
           </div>
@@ -804,6 +876,37 @@ const DashboardAnalysis = () => {
             </table>
           </div>
         </div>
+          </>
+        )}
+
+        {activeCategory === 'service' && (
+          <SimrsServiceBedSection
+            data={simrsCharts}
+            loading={simrsLoading}
+            error={simrsError}
+            onRetry={fetchSimrsCharts}
+            formatIDR={formatIDR}
+          />
+        )}
+
+        {activeCategory === 'claim' && (
+          <SimrsClaimInaCbgSection
+            data={simrsCharts}
+            loading={simrsLoading}
+            error={simrsError}
+            onRetry={fetchSimrsCharts}
+            formatIDR={formatIDR}
+          />
+        )}
+
+        {activeCategory === 'emergency' && (
+          <SimrsEmergencyQualitySection
+            data={simrsCharts}
+            loading={simrsLoading}
+            error={simrsError}
+            onRetry={fetchSimrsCharts}
+          />
+        )}
       </div>
 
       <DashboardAIWidget
@@ -811,6 +914,14 @@ const DashboardAnalysis = () => {
         billingForecast={billingForecast}
         patientsForecast={patientsForecast}
         timeframe={timeframe}
+        customStartDate={customStartDate}
+        customEndDate={customEndDate}
+        onDataMutated={() => Promise.all([
+          fetchAllData(),
+          fetchSimrsCharts(),
+          fetchBillingForecast(),
+          fetchPatientsForecast()
+        ])}
       />
     </div>
   );

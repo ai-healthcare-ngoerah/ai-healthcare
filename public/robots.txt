@@ -1,0 +1,9 @@
+# Wildcard rule keeps all search-discovery crawlers and AI agents enabled.
+# When switching production domain to https://usada.ai.id, update the Sitemap line below.
+# Optional training opt-outs (e.g. GPTBot, ClaudeBot, Google-Extended) can be added as separate groups later.
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /api/v1/articles/admin/
+
+Sitemap: https://usadaai.vercel.app/api/sitemap.xml

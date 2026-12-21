@@ -276,7 +276,7 @@
 
 .solution-header p {
   font-size: 1.1rem;
-  color: #64748b;
+  color: #475569;
   margin-bottom: 3rem;
 }
 
@@ -584,18 +584,18 @@
 }
 
 .service-icon-pill.purple-pill {
-  background-color: #faf5ff;
-  color: #7c3aed;
+  background-color: #eff6ff;
+  color: #1d4ed8;
   border: none;
 }
 
 .solution-card-service.research-card {
   border-left: none;
-  background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 }
 
 .solution-card-service.research-card:hover {
-  box-shadow: 0 14px 28px rgba(139, 92, 246, 0.1);
+  box-shadow: 0 14px 28px rgba(29, 78, 216, 0.1);
 }
 
 /* ==========================================================================
@@ -619,7 +619,7 @@
 
 .pricing-header p {
   font-size: 1.05rem;
-  color: #64748b;
+  color: #475569;
   margin-bottom: 2.5rem;
   max-width: 680px;
   margin-left: auto;
@@ -680,8 +680,8 @@
 }
 
 .featured-ribbon-pill.purple-ribbon-pill {
-  background: #7c3aed;
-  box-shadow: 0 4px 10px rgba(124, 58, 237, 0.35);
+  background: #1d4ed8;
+  box-shadow: 0 4px 10px rgba(29, 78, 216, 0.28);
 }
 
 .pricing-card-header,
@@ -708,8 +708,8 @@
 }
 
 .pricing-tier-pill.purple-tier {
-  background: #ede9fe;
-  color: #6b21a8;
+  background: #dbeafe;
+  color: #1e40af;
 }
 
 .pricing-card-header h3,
@@ -733,7 +733,7 @@
 }
 
 .pricing-model-badge.purple-model {
-  color: #7c3aed;
+  color: #1d4ed8;
 }
 
 /* Pricing Card Main Headline Price */
@@ -779,12 +779,12 @@
 }
 
 .pricing-headline-price .purple-amount {
-  color: #7c3aed;
+  color: #1d4ed8;
 }
 
 .pricing-headline-price .price-period {
   font-size: 0.85rem;
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -805,7 +805,7 @@
 }
 
 .pricing-headline-price .purple-tag-sub {
-  color: #6d28d9;
+  color: #1e40af;
 }
 
 .pricing-features-list {
@@ -840,7 +840,7 @@
 }
 
 .pricing-features-list .feat-check.purple-check {
-  color: #8b5cf6;
+  color: #2563eb;
 }
 
 .pricing-maintenance-badge {
@@ -865,8 +865,8 @@
 }
 
 .pricing-maintenance-badge.purple-maintenance {
-  background: #f5f3ff;
-  color: #6b21a8;
+  background: #eff6ff;
+  color: #1e40af;
 }
 
 .pricing-rates-container {
@@ -881,7 +881,7 @@
 }
 
 .pricing-rates-container.single-enterprise-rate {
-  background: #f5f3ff;
+  background: #eff6ff;
 }
 
 .enterprise-all-in-box {
@@ -893,7 +893,7 @@
 
 .all-in-title {
   font-size: 0.825rem;
-  color: #6b21a8;
+  color: #1e40af;
   font-weight: 600;
 }
 
@@ -908,13 +908,13 @@
 .all-in-price-wrap .price-big {
   font-size: 1.35rem;
   font-weight: 800;
-  color: #4c1d95;
+  color: #1e3a8a;
   white-space: nowrap;
 }
 
 .all-in-price-wrap .price-unit {
   font-size: 0.85rem;
-  color: #7c3aed;
+  color: #1d4ed8;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -935,7 +935,7 @@
 }
 
 .rate-service-count {
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -1093,6 +1093,83 @@
   box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35);
 }
 
+/* SIMANIS (SIMRS) Trial Banner */
+.simanis-trial-bar {
+  margin: 2.5rem 0 3.25rem;
+  background: #f8fafc;
+  border: 1px solid #bfdbfe;
+  border-radius: 20px;
+  padding: 1.5rem 2.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: left;
+}
+
+.simanis-trial-content {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.simanis-trial-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #1d4ed8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.simanis-trial-text h4 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 0.25rem 0;
+  line-height: 1.3;
+}
+
+.simanis-trial-text p {
+  font-size: 0.92rem;
+  color: #475569;
+  margin: 0;
+  line-height: 1.45;
+  max-width: 650px;
+}
+
+.simanis-trial-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #1d4ed8;
+  color: #ffffff;
+  min-height: 44px;
+  padding: 0.8rem 1.6rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: none;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.simanis-trial-cta-btn:hover {
+  background: #1e40af;
+  transform: translateY(-2px);
+}
+
+.simanis-trial-cta-btn:active {
+  transform: translateY(0);
+}
+
 .btn-secondary {
   background: #f1f5f9;
   color: #334155;
@@ -1122,6 +1199,25 @@
   .bottom-trial-cta-btn {
     width: 100%;
     justify-content: center;
+  }
+
+  .simanis-trial-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding: 1.5rem;
+    gap: 1.25rem;
+    margin: 2rem 0 2.5rem;
+  }
+
+  .simanis-trial-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 0.75rem;
+  }
+
+  .simanis-trial-cta-btn {
+    width: 100%;
   }
 
   .five-services-grid {
@@ -1235,7 +1331,7 @@
 }
 
 .section-header-subtitle {
-  color: #64748b;
+  color: #475569;
   font-size: 1.05rem;
   line-height: 1.6;
   margin: 0;
@@ -1343,7 +1439,7 @@
 }
 
 .partners-header p {
-  color: #64748b;
+  color: #475569;
   font-size: 1rem;
 }
 
@@ -1495,7 +1591,7 @@
 }
 
 .partner-card .partner-location {
-  color: #64748b;
+  color: #475569;
   font-size: 0.8rem;
   font-weight: 500;
   text-align: center;
@@ -1873,7 +1969,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #64748b;
+  color: #475569;
   transition: all 0.2s ease;
 }
 
@@ -1910,7 +2006,7 @@
 .modal-header p {
   margin: 0;
   font-size: 0.8rem;
-  color: #64748b;
+  color: #475569;
   line-height: 1.4;
 }
 
@@ -1976,7 +2072,7 @@
 
 .service-subhint {
   font-size: 0.7rem;
-  color: #64748b;
+  color: #475569;
   font-weight: 500;
 }
 
@@ -2154,7 +2250,7 @@
 }
 
 .modal-success-view p {
-  color: #64748b;
+  color: #475569;
   font-size: 0.95rem;
   line-height: 1.5;
   margin-bottom: 1.5rem;
@@ -2194,6 +2290,7 @@
 .btn-secondary:focus-visible,
 .landing-nav-link:focus-visible,
 .bottom-trial-cta-btn:focus-visible,
+.simanis-trial-cta-btn:focus-visible,
 .pricing-cta-btn:focus-visible,
 .article-read-btn:focus-visible {
   outline: 2px solid #059669;
@@ -2204,7 +2301,7 @@
 .landing-footer {
   padding: 3rem 1.5rem 2.5rem;
   text-align: center;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #475569);
   font-size: 0.875rem;
   border-top: none;
   background-color: transparent;

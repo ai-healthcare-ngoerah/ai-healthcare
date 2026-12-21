@@ -17,34 +17,33 @@ import {
   Search,
   Bookmark
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { getDoctorSchedules } from '../services/api';
 import FloatingChatbotFAB from '../components/chatbot/FloatingChatbotFAB';
 import DynamicQRCodeCard from '../components/portal/DynamicQRCodeCard';
 
-const ALL_DOCTORS = [
-  { name: "dr. Andi (Umum)", poli: "Poli Umum", hari: "Senin - Sabtu", jam: "08:00 - 14:00" },
-  { name: "dr. Budi (Gigi)", poli: "Poli Gigi & Mulut", hari: "Senin - Jumat", jam: "09:00 - 15:00" },
-  { name: "dr. Clara (Anak)", poli: "Poli Anak (Pediatri)", hari: "Senin - Kamis", jam: "10:00 - 16:00" },
-  { name: "dr. Raditya Pratama, Sp.A", poli: "Poli Anak (Pediatri)", hari: "Jumat - Sabtu", jam: "13:00 - 18:00" },
-  { name: "dr. Cynthia Dewi, MARS", poli: "Poli Kebidanan & Kandungan", hari: "Selasa & Kamis", jam: "14:00 - 19:00" },
-  { name: "dr. Hendra Sp.PD", poli: "Poli Penyakit Dalam", hari: "Senin - Jumat", jam: "08:30 - 13:30" },
-  { name: "dr. Maya Sp.S", poli: "Poli Saraf", hari: "Senin & Rabu", jam: "09:00 - 13:00" },
+const FALLBACK_DOCTORS = [
+  { name: "dr. Andi (Umum)", poli: "Poli Umum", hari: "Senin - Sabtu", jam: "08:00 - 14:00", remaining: 10 },
+  { name: "dr. Budi (Gigi)", poli: "Poli Gigi & Mulut", hari: "Senin - Jumat", jam: "09:00 - 15:00", remaining: 8 },
+  { name: "dr. Clara (Anak)", poli: "Poli Anak (Pediatri)", hari: "Senin - Kamis", jam: "10:00 - 16:00", remaining: 6 },
 ];
 
 const ReservationForm = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { showToast } = useNotification();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [successData, setSuccessData] = useState(null);
+  const [doctorList, setDoctorList] = useState(FALLBACK_DOCTORS);
 
   // Form filter & reservation fields
-  const [selectedPoli, setSelectedPoli] = useState('Poli Umum');
+  const [selectedPoli, setSelectedPoli] = useState(() => searchParams.get('poli') || 'Poli Umum');
   const [selectedPelayanan, setSelectedPelayanan] = useState('BPJS Kesehatan');
   const [isSearchingSchedule, setIsSearchingSchedule] = useState(false);
   const [searchScheduleDone, setSearchScheduleDone] = useState(false);
@@ -60,8 +59,46 @@ const ReservationForm = () => {
     nama: '',
     noWa: '',
     tanggal: todayISO,
-    dokter: ''
+    dokter: searchParams.get('doctor') || ''
   });
+
+  const mapBackendDoctors = (res) => {
+    const items = Array.isArray(res?.items) ? res.items : (Array.isArray(res) ? res : []);
+    if (items.length === 0) return null;
+    return items.map((item) => ({
+      name: item.name,
+      poli: item.specialty || item.poli || 'Poli Umum',
+      hari: item.hari || 'Senin - Jumat',
+      jam: item.jam || '08:00 - 14:00',
+      remaining: item.remaining ?? item.capacity ?? 10,
+      is_available: item.is_available !== false,
+    }));
+  };
+
+  useEffect(() => {
+    let active = true;
+    const loadSchedules = async () => {
+      try {
+        const res = await getDoctorSchedules();
+        const normalized = mapBackendDoctors(res);
+        if (active && normalized) {
+          setDoctorList(normalized);
+          const preDoc = searchParams.get('doctor');
+          if (preDoc) {
+            const found = normalized.find((d) => d.name.toLowerCase().includes(preDoc.toLowerCase()));
+            if (found) {
+              setSelectedPoli(found.poli);
+              setFormData((prev) => ({ ...prev, dokter: found.name }));
+            }
+          }
+        }
+      } catch {
+        // Keep fallback doctor options when schedule API is unreachable
+      }
+    };
+    loadSchedules();
+    return () => { active = false; };
+  }, [searchParams]);
 
   // Auto-fill patient name and contact info if logged in
   useEffect(() => {
@@ -78,16 +115,32 @@ const ReservationForm = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const filteredDoctors = ALL_DOCTORS.filter((doc) => {
-    return doc.poli.toLowerCase().includes(selectedPoli.toLowerCase()) || doc.name === "dr. Andi (Umum)";
+  const poliOptions = Array.from(new Set(doctorList.map((d) => d.poli).filter(Boolean)));
+  const filteredDoctors = doctorList.filter((doc) => {
+    if (!selectedPoli) return true;
+    return doc.poli.toLowerCase().includes(selectedPoli.toLowerCase());
   });
+  const displayedDoctors = filteredDoctors.length > 0 ? filteredDoctors : doctorList;
 
-  const handleSearchSchedule = () => {
+  const handleSearchSchedule = async () => {
     setIsSearchingSchedule(true);
-    setTimeout(() => {
-      setIsSearchingSchedule(false);
+    try {
+      const res = await getDoctorSchedules();
+      const normalized = mapBackendDoctors(res);
+      if (normalized) {
+        setDoctorList(normalized);
+      }
       setSearchScheduleDone(true);
-    }, 400);
+    } catch (err) {
+      showToast({
+        type: 'warning',
+        title: 'Jadwal Terbaru Tidak Dapat Dimuat',
+        message: err?.message || 'Menampilkan daftar jadwal terakhir.',
+      });
+      setSearchScheduleDone(true);
+    } finally {
+      setIsSearchingSchedule(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -339,12 +392,9 @@ const ReservationForm = () => {
                     fontSize: '0.875rem'
                   }}
                 >
-                  <option value="Poli Umum">Poli Umum</option>
-                  <option value="Poli Gigi & Mulut">Poli Gigi & Mulut</option>
-                  <option value="Poli Anak (Pediatri)">Poli Anak (Pediatri)</option>
-                  <option value="Poli Penyakit Dalam">Poli Penyakit Dalam</option>
-                  <option value="Poli Kebidanan & Kandungan">Poli Kebidanan & Kandungan</option>
-                  <option value="Poli Saraf">Poli Saraf</option>
+                  {(poliOptions.length > 0 ? poliOptions : ['Poli Umum', 'Poli Gigi & Mulut', 'Poli Anak (Pediatri)', 'Poli Penyakit Dalam', 'Poli Kebidanan & Kandungan', 'Poli Saraf']).map((pName) => (
+                    <option key={pName} value={pName}>{pName}</option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -373,7 +423,7 @@ const ReservationForm = () => {
                   }}
                 >
                   <option value="" disabled>{t('reservation.form.doctorSelectPlaceholder') || 'Ketik untuk memilih dokter DPJP...'}</option>
-                  {filteredDoctors.map((doc, idx) => (
+                  {displayedDoctors.map((doc, idx) => (
                     <option key={idx} value={doc.name}>{doc.name}</option>
                   ))}
                 </select>
@@ -514,10 +564,12 @@ const ReservationForm = () => {
                   📋 Jadwal Praktik Dokter ({selectedPoli}):
                 </div>
                 <div style={{ color: '#1e40af', lineHeight: 1.5 }}>
-                  {filteredDoctors.map((d, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.35rem 0', borderBottom: i < filteredDoctors.length - 1 ? '1px dashed #bfdbfe' : 'none' }}>
+                  {displayedDoctors.map((d, i) => (
+                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.35rem 0', borderBottom: i < displayedDoctors.length - 1 ? '1px dashed #bfdbfe' : 'none' }}>
                       <span><strong>{d.name}</strong> ({d.poli})</span>
-                      <span style={{ color: '#047857', fontWeight: 600 }}>{d.jam} (Kuota Tersedia)</span>
+                      <span style={{ color: '#047857', fontWeight: 600 }}>
+                        {d.jam} ({typeof d.remaining === 'number' ? `Sisa ${d.remaining} kuota` : 'Kuota Tersedia'})
+                      </span>
                     </div>
                   ))}
                 </div>

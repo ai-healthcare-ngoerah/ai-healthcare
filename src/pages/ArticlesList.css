@@ -74,7 +74,7 @@
 
 .directory-subtitle {
   font-size: 1.05rem;
-  color: #64748b;
+  color: #475569;
   max-width: 680px;
   margin: 0 auto;
   line-height: 1.6;
@@ -156,7 +156,7 @@
   align-items: center;
   gap: 0.3rem;
   font-size: 0.8rem;
-  color: #64748b;
+  color: #475569;
 }
 
 .directory-article-card h3 {
@@ -219,7 +219,7 @@
 }
 
 .articles-empty-view p {
-  color: #64748b;
+  color: #475569;
   margin-bottom: 1.5rem;
 }
 
@@ -282,7 +282,7 @@
 .articles-footer {
   padding: 2rem;
   background-color: #ffffff;
-  color: #64748b;
+  color: #475569;
   border-top: none;
   font-size: 0.875rem;
 }
